@@ -28,6 +28,7 @@ namespace Dawn
 		const std::vector<glm::mat4>& GetInvBindPoseMatrices() const;
 		const glm::mat4& GetRootGlobalInvMatrix() const { return mGlobalRootInvMat; }
 		void GetBindPoseMatrices(std::vector<glm::mat4>& outBindPoseMatrices) const;
+		bool IsAncestorDescendant(int ancestorJoint, int descendantJoint);
 
 	protected:
 		std::string mAssetPath;
