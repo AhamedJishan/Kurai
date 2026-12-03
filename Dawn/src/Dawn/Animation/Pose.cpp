@@ -1,7 +1,5 @@
 #include "Pose.h"
 
-#include <cstring>
-
 namespace Dawn
 {
 	Pose::Pose()
@@ -33,14 +31,12 @@ namespace Dawn
 		mJoints.resize(size);
 	}
 
-	std::vector<glm::mat4> Pose::GetLocalTransformMatrices()
+	void Pose::GetLocalTransformMatrices(std::vector<glm::mat4>& outLocalTransformMatrices) const
 	{
-		std::vector<glm::mat4> retMatrices(mJoints.size());
+		outLocalTransformMatrices.resize(mJoints.size());
 
 		for (unsigned int i = 0; i < mJoints.size(); i++)
-			retMatrices[i] = mJoints[i].ToMatrix();
-
-		return retMatrices;
+			outLocalTransformMatrices[i] = mJoints[i].ToMatrix();
 	}
 
 	const Transform& Pose::GetLocalTransform(unsigned int index)
@@ -60,9 +56,9 @@ namespace Dawn
 
 		if (mJoints.size() != pose.mJoints.size())
 			mJoints.resize(pose.mJoints.size());
-
+		
 		if (mJoints.size() != 0)
-			memcpy(&mJoints[0], &pose.mJoints[0], sizeof(Transform) * mJoints.size());
+			mJoints = pose.mJoints;
 
 		return *this;
 	}
@@ -85,6 +81,7 @@ namespace Dawn
 			if (thisLocal.scale != otherLocal.scale)
 				return false;
 		}
+		return true;
 	}
 
 	bool Pose::operator!=(const Pose& other)

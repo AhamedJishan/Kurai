@@ -3,7 +3,6 @@
 #include <Dawn/Asset/Assets.h>
 #include <Dawn/Animation/Skeleton.h>
 #include <Dawn/Animation/Clip.h>
-#include <Dawn/Animation/Pose.h>
 #include <Dawn/Utils/Log.h>
 
 namespace Dawn
@@ -20,8 +19,7 @@ namespace Dawn
 
 	void Animator::OnPropertiesChanged()
 	{
-		if (!mSkeletonAssetPath.empty())
-			SetSkeleton(mSkeletonAssetPath);
+		SetSkeleton(mSkeletonAssetPath);
 
 		mClips.clear();
 		for (auto& [clipName, clipAssetPath] : mClipNameToPathCache)
@@ -46,18 +44,20 @@ namespace Dawn
 		if (mSkeleton == nullptr)
 			return;
 
-		Pose animatedPose = mSkeleton->GetBindPose();	// giving bind pose as default pose
+		mAnimatedPose = mSkeleton->GetBindPose();	// giving bind pose as default pose
 
-		if (!mActiveClipName.empty() && mClips.count(mActiveClipName) != 0)
-			mClips[mActiveClipName]->Sample(animatedPose, mPlaybackTime);
+		if (!mActiveClipName.empty())
+			if (auto it = mClips.find(mActiveClipName); it != mClips.end())
+				it->second->Sample(mAnimatedPose, mPlaybackTime);
 
-		const std::vector<glm::mat4> localTransforms = animatedPose.GetLocalTransformMatrices();
-		const std::vector<glm::mat4> globalTransforms = BuildGlobalTransforms(localTransforms);
+		BuildGlobalTransforms(mAnimatedPose, mGlobalTransforms);
+
+		const glm::mat4& rootGlobalInvMatrix = mSkeleton->GetRootGlobalInvMatrix();
 		const std::vector<glm::mat4>& invBindPoseMatrices = mSkeleton->GetInvBindPoseMatrices();
 
-		mMatrixPalette.resize(globalTransforms.size(), glm::mat4(1.0f));
-		for (size_t i = 0; i < globalTransforms.size(); i++)
-			mMatrixPalette[i] = mSkeleton->GetRootGlobalInvMatrix() * globalTransforms[i] * invBindPoseMatrices[i];
+		mMatrixPalette.resize(mGlobalTransforms.size(), glm::mat4(1.0f));
+		for (size_t i = 0; i < mGlobalTransforms.size(); i++)
+			mMatrixPalette[i] = rootGlobalInvMatrix * mGlobalTransforms[i] * invBindPoseMatrices[i];
 
 		mPlaybackTime += deltaTime;
 	}
@@ -67,10 +67,13 @@ namespace Dawn
 		auto it = mClips.find(clipName);
 		if (it == mClips.end())
 		{
-			LOG_WARN("Couldn't find a clip named '%s'", clipName.c_str());
+			LOG_ERROR("Couldn't find a clip named '%s'", clipName.c_str());
 			mActiveClipName = "";
 			return;
 		}
+
+		if (clipName == mActiveClipName)
+			return;
 
 		mPlaybackTime = 0.0f;
 		mActiveClipName = clipName;
@@ -78,17 +81,22 @@ namespace Dawn
 
 	void Animator::SetSkeleton(const std::string& skeletonAssetPath)
 	{
+		if (skeletonAssetPath.empty())
+		{
+			mSkeleton = nullptr;
+			return;
+		}
+
 		Skeleton* skeleton = Assets::GetSkeleton(skeletonAssetPath);
 		if (!skeleton)
 		{
-			LOG_WARN("Tried to assign an empty skeleton.");
 			mSkeletonAssetPath = "";
 			mSkeleton = nullptr;
 			return;
 		}
 		mSkeleton = skeleton; 
 		mSkeletonAssetPath = skeletonAssetPath;
-		mMatrixPalette.resize(skeleton->GetNumBones());
+		mMatrixPalette.assign(mSkeleton->GetNumBones(), mSkeleton->GetRootGlobalInvMatrix());
 	}
 
 	void Animator::AddClip(const std::string& clipName, Clip* clip)
@@ -101,23 +109,22 @@ namespace Dawn
 		mClips.emplace(clipName, clip);
 	}
 
-	std::vector<glm::mat4> Animator::BuildGlobalTransforms(const std::vector<glm::mat4>& localTransforms)
+	void Animator::BuildGlobalTransforms(const Pose& pose, std::vector<glm::mat4>& outGlobalTransforms)
 	{
 		if (!mSkeleton)
-			return {};
+			return;
 
-		std::vector<glm::mat4> globalTransforms(localTransforms.size());
+		pose.GetLocalTransformMatrices(mLocalTransforms);
+		outGlobalTransforms.resize(mLocalTransforms.size());
 
-		for (size_t i = 0; i < localTransforms.size(); i++)
+		for (size_t i = 0; i < outGlobalTransforms.size(); i++)
 		{
 			int parentId = mSkeleton->GetParent(i);
 
 			if (parentId == -1)
-				globalTransforms[i] = localTransforms[i];
+				outGlobalTransforms[i] = mLocalTransforms[i];
 			else
-				globalTransforms[i] = globalTransforms[parentId] * localTransforms[i];
+				outGlobalTransforms[i] = outGlobalTransforms[parentId] * mLocalTransforms[i];
 		}
-
-		return globalTransforms;
 	}
 }

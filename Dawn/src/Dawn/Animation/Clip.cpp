@@ -32,12 +32,11 @@ namespace Dawn
 
 		for (unsigned int i = 0; i < mTracks.size(); i++)
 		{
-			unsigned int jointId = GetIdAtIndex(i);
+			unsigned int jointId = mTracks[i].GetId();
 			Transform local = outPose.GetLocalTransform(jointId);
 			Transform animated = mTracks[i].Sample(local, time, mLooping);
 			outPose.SetLocalTransform(jointId, animated);
 		}
-
 		return time;
 	}
 	
@@ -75,10 +74,10 @@ namespace Dawn
 	
 	float Clip::AdjustTimeToFitRange(float inTime)
 	{
+		float duration = GetDuration();
 		if (mLooping)
 		{
-			float duration = GetDuration();
-			if (duration < 0.0f)
+			if (duration <= 0.0f)
 				return 0.0f;
 
 			inTime = fmodf(inTime, duration);
@@ -87,11 +86,9 @@ namespace Dawn
 		}
 		else
 		{
-			float duration = GetDuration();
-
-			if (inTime < 0.0f)
+			if (inTime <= 0.0f)
 				return 0.0f;
-			if (inTime > duration)
+			if (inTime >= duration)
 				return duration;
 		}
 

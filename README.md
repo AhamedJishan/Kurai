@@ -3,8 +3,7 @@ Project 2
 
 ## TODO:
 - Animator should show idle pose on edit mode.
-- Check the null scene case in game and engine.
-- Play game button
+- Material serialization (should show up in editor).
 - Fix, AddComponent component autofill.
 - Fix, drag n drop not working for skeleton and animation clip type.
 - Inspector shold display the name of the active actor.

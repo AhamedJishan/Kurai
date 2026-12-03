@@ -21,12 +21,13 @@ namespace Dawn
 		const Pose& GetBindPose() const;
 		int GetNumBones() const { return mJointNames.size(); }
 		int GetParent(unsigned int index) const;
-		const std::vector<int> GetParents() const;
+		const std::vector<int>& GetParents() const;
 		int GetJointId(const std::string& jointName) const;
 		const std::string& GetJointName(unsigned int index) const;
 		const std::vector<std::string>& GetJointNames() const;
 		const std::vector<glm::mat4>& GetInvBindPoseMatrices() const;
 		const glm::mat4& GetRootGlobalInvMatrix() const { return mGlobalRootInvMat; }
+		void GetBindPoseMatrices(std::vector<glm::mat4>& outBindPoseMatrices) const;
 
 	protected:
 		std::string mAssetPath;

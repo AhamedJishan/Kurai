@@ -49,25 +49,26 @@ Actors:
     Components:
       - Id: 7
         Type: MeshRenderer
-        ModelPath: Assets/Models/archer/Hip Hop Dancing.dae
+        ModelPath: Assets/Models/archer/archer robot dance.fbx
         IsSkinned: false
       - Id: 8
         Type: Rotator
+        AngularSpeed: 1
   - Id: 9
     Name: AnimationTest
     State: Active
     Transform:
-      Scale: [0.0002, 0.0002, 0.0002]
+      Scale: [0.02, 0.02, 0.02]
       Position: [0, -2, -3]
       Rotation: [1, 0, 0, 0]
     Components:
       - Id: 10
         Type: MeshRenderer
-        ModelPath: Assets\Models\archer\Hip Hop Dancing.dae
+        ModelPath: Assets/Models/archer/archer robot dance.fbx
         IsSkinned: true
       - Id: 11
         Type: Animator
-        Skeleton: Assets\Models\archer\Hip Hop Dancing.dae
+        Skeleton: Assets/Models/archer/archer robot dance.fbx
         Clips:
-          test: Assets\Models\archer\Hip Hop Dancing.dae
+          test: Assets/Models/archer/archer robot dance.fbx
         ActiveClip: test

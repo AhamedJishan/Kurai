@@ -12,7 +12,7 @@ namespace Dawn
 		Transform();
 		Transform(const glm::vec3& scale, const glm::vec3& position, const glm::quat& rotation);
 
-		glm::mat4 ToMatrix();
+		glm::mat4 ToMatrix() const;
 
 		// Angle in radians
 		void Rotate(float angle, const glm::vec3& axisOfRotation);

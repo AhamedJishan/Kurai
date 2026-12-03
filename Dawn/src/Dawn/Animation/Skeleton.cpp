@@ -27,7 +27,7 @@ namespace Dawn
 		return mParents[index];
 	}
 
-	const std::vector<int> Skeleton::GetParents() const
+	const std::vector<int>& Skeleton::GetParents() const
 	{
 		return mParents;
 	}
@@ -54,5 +54,12 @@ namespace Dawn
 	const std::vector<glm::mat4>& Skeleton::GetInvBindPoseMatrices() const
 	{
 		return mInvBindPoseMatrices;
+	}
+
+	void Skeleton::GetBindPoseMatrices(std::vector<glm::mat4>& outBindPoseMatrices) const
+	{
+		outBindPoseMatrices.resize(mInvBindPoseMatrices.size());
+		for (unsigned int i = 0; i < outBindPoseMatrices.size(); i++)
+			outBindPoseMatrices[i] = glm::inverse(mInvBindPoseMatrices[i]);
 	}
 }

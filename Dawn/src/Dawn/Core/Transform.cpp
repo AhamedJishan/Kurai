@@ -14,7 +14,7 @@ namespace Dawn
 		, rotation(rotation)
 	{}
 
-	glm::mat4 Transform::ToMatrix()
+	glm::mat4 Transform::ToMatrix() const
 	{
 		glm::mat4 result;
 

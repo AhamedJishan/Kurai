@@ -7,6 +7,8 @@
 #include <string>
 #include <glm/mat4x4.hpp>
 
+#include <Dawn/Animation/Pose.h>
+
 namespace Dawn
 {
 	// Forward declarations
@@ -32,7 +34,7 @@ namespace Dawn
 		void OnPropertiesChanged() override;
 
 	private:
-		std::vector<glm::mat4> BuildGlobalTransforms(const std::vector<glm::mat4>& localTransforms);
+		void BuildGlobalTransforms(const Pose& pose, std::vector<glm::mat4>& outGlobalTransforms);
 
 	private:
 		std::string mSkeletonAssetPath;
@@ -45,5 +47,9 @@ namespace Dawn
 
 		std::string mActiveClipName;
 		float mPlaybackTime = 0.0f;
+
+		Pose mAnimatedPose;
+		std::vector<glm::mat4> mLocalTransforms;
+		std::vector<glm::mat4> mGlobalTransforms;
 	};
 }
