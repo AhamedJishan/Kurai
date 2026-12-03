@@ -127,4 +127,16 @@ namespace Dawn
 				outGlobalTransforms[i] = outGlobalTransforms[parentId] * mLocalTransforms[i];
 		}
 	}
+
+	void Animator::Blend(Pose& outPose, const Pose& a, const Pose& b, float t, int rootJoint)
+	{
+		for (int i = 0; i < (int)outPose.GetSize(); i++)
+		{
+			if (rootJoint >= 0)
+				if (!mSkeleton->IsAncestorDescendant(rootJoint, i))
+					continue;
+
+			outPose.SetLocalTransform(i, Transform::Mix(a.GetLocalTransform(i), b.GetLocalTransform(i), t));
+		}
+	}
 }

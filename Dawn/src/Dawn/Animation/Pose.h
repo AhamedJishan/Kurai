@@ -20,7 +20,7 @@ namespace Dawn
 		void SetSize(unsigned int size);
 
 		void GetLocalTransformMatrices(std::vector<glm::mat4>& outLocalTransformMatrices) const;
-		const Transform& GetLocalTransform(unsigned int index);
+		const Transform& GetLocalTransform(unsigned int index) const;
 		void SetLocalTransform(unsigned int index, const Transform& transform);
 
 		Pose& operator=(const Pose& pose);

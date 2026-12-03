@@ -63,7 +63,7 @@ namespace Dawn
 			outBindPoseMatrices[i] = glm::inverse(mInvBindPoseMatrices[i]);
 	}
 
-	bool Skeleton::IsAncestorDescendant(int ancestorJoint, int descendantJoint)
+	bool Skeleton::IsAncestorDescendant(int ancestorJoint, int descendantJoint) const
 	{
 		int currentJoint = descendantJoint;
 		while (currentJoint >= 0)

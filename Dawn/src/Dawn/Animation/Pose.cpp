@@ -39,7 +39,7 @@ namespace Dawn
 			outLocalTransformMatrices[i] = mJoints[i].ToMatrix();
 	}
 
-	const Transform& Pose::GetLocalTransform(unsigned int index)
+	const Transform& Pose::GetLocalTransform(unsigned int index) const
 	{
 		return mJoints[index];
 	}

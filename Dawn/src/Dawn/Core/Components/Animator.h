@@ -35,6 +35,7 @@ namespace Dawn
 
 	private:
 		void BuildGlobalTransforms(const Pose& pose, std::vector<glm::mat4>& outGlobalTransforms);
+		void Blend(Pose& outPose, const Pose& a, const Pose& b, float t, int rootJoint = -1);
 
 	private:
 		std::string mSkeletonAssetPath;
