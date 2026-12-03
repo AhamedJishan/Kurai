@@ -40,4 +40,13 @@ namespace Dawn
 
 		return result;
 	}
+
+	Transform Transform::Mix(const Transform& a, const Transform& b, float t)
+	{
+		Transform ret;
+		ret.scale = glm::mix(a.scale, b.scale, t);
+		ret.position = glm::mix(a.position, b.position, t);
+		ret.rotation = glm::slerp(a.rotation, b.rotation, t);
+		return ret;
+	}
 }

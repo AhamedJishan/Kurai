@@ -22,6 +22,7 @@ namespace Dawn
 
 		// In a parent-child relation, a is the parent and b is the child
 		static Transform Combine(const Transform& a, const Transform& b);
+		static Transform Mix(const Transform& a, const Transform& b, float t);
 
 	public:
 		glm::vec3 scale;
