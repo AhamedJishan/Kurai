@@ -11,7 +11,7 @@ namespace Dawn
 		TransformTrack();
 
 		void SetId(unsigned int id);
-		unsigned int GetId();
+		unsigned int GetId() const;
 		Vec3Track& GetScaleTrack();
 		Vec3Track& GetPositionTrack();
 		QuaternionTrack& GetRotationTrack();

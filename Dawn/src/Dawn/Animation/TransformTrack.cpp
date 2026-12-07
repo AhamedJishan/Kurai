@@ -12,7 +12,7 @@ namespace Dawn
 		mId = id;
 	}
 	
-	unsigned int TransformTrack::GetId()
+	unsigned int TransformTrack::GetId() const
 	{
 		return mId;
 	}

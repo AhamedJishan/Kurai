@@ -2,6 +2,8 @@
 Project 2
 
 ## TODO:
+- Implement start time for clips.
+- Animator::Update(), mPlayback time is set from sample()
 - Animator should show idle pose on edit mode.
 - Material serialization (should show up in editor).
 - Fix, AddComponent component autofill.

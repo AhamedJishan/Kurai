@@ -8,12 +8,12 @@ namespace Dawn
 		mLooping = true;
 	}
 
-	unsigned int Clip::GetSize()
+	unsigned int Clip::GetSize() const
 	{
 		return mTracks.size();
 	}
 	
-	unsigned int Clip::GetIdAtIndex(unsigned int index)
+	unsigned int Clip::GetIdAtIndex(unsigned int index) const
 	{
 		return mTracks[index].GetId();
 	}
@@ -54,24 +54,34 @@ namespace Dawn
 		return mTracks[mTracks.size() - 1];
 	}
 	
-	float Clip::GetDuration()
+	void Clip::RecalculateDuration()
 	{
-		float endTime = 0.0f;
+		mStartTime = 0.0f;
+		mEndTime = 0.0f;
+		bool startSet = false;
 		bool endSet = false;
 
 		for (unsigned int i = 0; i < mTracks.size(); i++)
 		{
-			float newEndTime = mTracks[i].GetEndTime();
-
-			if (newEndTime > endTime || !endSet)
+			if (mTracks[i].IsValid())
 			{
-				endTime = newEndTime;
-				endSet = true;
+				float startTime = mTracks[i].GetStartTime();
+				float endTime = mTracks[i].GetEndTime();
+
+				if (startTime < mStartTime || !startSet)
+				{
+					mStartTime = startTime;
+					startSet = true;
+				}
+				if (endTime > mEndTime || !endSet)
+				{
+					mEndTime = endTime;
+					endSet = true;
+				}
 			}
 		}
-		return endTime;
 	}
-	
+
 	float Clip::AdjustTimeToFitRange(float inTime)
 	{
 		float duration = GetDuration();

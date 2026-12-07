@@ -296,6 +296,7 @@ namespace Dawn:: AssimpImporter
 					transformTrack.GetRotationTrack()[i].mValues[3] = aiQuat.z;
 				}
 			}
+			clip->RecalculateDuration();
 
 			return clip;
 		}
