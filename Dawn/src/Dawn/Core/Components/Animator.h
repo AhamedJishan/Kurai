@@ -14,6 +14,7 @@ namespace Dawn
 	// Forward declarations
 	class Skeleton;
 	class Clip;
+	struct CrossFadeTarget;
 
 	class Animator : public Component
 	{
@@ -23,7 +24,8 @@ namespace Dawn
 
 		void Update(float deltaTime) override;
 
-		void Play(const std::string& clipName);
+		void Play(const std::string& clipName, float fadeDuration = 0.0f);
+		// TODO: PlayOneShot();
 
 		void SetSkeleton(const std::string& skeletonAssetPath);
 		void AddClip(const std::string& clipName, Clip* clip);
@@ -41,15 +43,16 @@ namespace Dawn
 		std::string mSkeletonAssetPath;
 		const Skeleton* mSkeleton = nullptr;
 
-		std::vector<std::pair<std::string, std::string>> mClipNameToPathCache;
+		float mPlaybackTime = 0.0f;
+		std::string mActiveClipName;
 		std::unordered_map<std::string, Clip*> mClips;
+		std::vector<std::pair<std::string, std::string>> mClipNameToPathCache;
 
 		std::vector<glm::mat4> mMatrixPalette;
-
-		std::string mActiveClipName;
-		float mPlaybackTime = 0.0f;
+		std::vector<CrossFadeTarget> mCrossFadeTargets;
 
 		Pose mAnimatedPose;
+		Pose mScratchPose;
 		std::vector<glm::mat4> mLocalTransforms;
 		std::vector<glm::mat4> mGlobalTransforms;
 	};

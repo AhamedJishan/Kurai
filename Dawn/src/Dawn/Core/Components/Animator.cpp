@@ -1,9 +1,10 @@
 #include "Animator.h"
 
+#include <Dawn/Utils/Log.h>
 #include <Dawn/Asset/Assets.h>
 #include <Dawn/Animation/Skeleton.h>
 #include <Dawn/Animation/Clip.h>
-#include <Dawn/Utils/Log.h>
+#include <Dawn/Animation/CrossFadeTarget.h>
 
 namespace Dawn
 {
@@ -41,42 +42,77 @@ namespace Dawn
 
 	void Animator::Update(float deltaTime)
 	{
-		if (mSkeleton == nullptr)
+		if (mSkeleton == nullptr || mActiveClipName.empty())
 			return;
+
+		// Update mCrossFadeTargets
+		for (auto it = mCrossFadeTargets.end(); it != mCrossFadeTargets.begin();)
+		{
+			it--;
+			if (it->timeElapsed >= it->duration)
+			{
+				mActiveClipName = it->clipName;
+				mPlaybackTime = it->time;
+				mCrossFadeTargets.erase(mCrossFadeTargets.begin(), it + 1);
+				break;
+			}
+		}
 
 		mAnimatedPose = mSkeleton->GetBindPose();	// giving bind pose as default pose
 
-		if (!mActiveClipName.empty())
-			if (auto it = mClips.find(mActiveClipName); it != mClips.end())
-				it->second->Sample(mAnimatedPose, mPlaybackTime);
+		// Sample active clip
+		if (auto it = mClips.find(mActiveClipName); it != mClips.end())
+			mPlaybackTime = it->second->Sample(mAnimatedPose, mPlaybackTime + deltaTime);
+
+		// Cross Fade
+		for (unsigned int i = 0; i < mCrossFadeTargets.size(); i++)
+		{
+			CrossFadeTarget& target = mCrossFadeTargets[i];
+
+			mScratchPose = mSkeleton->GetBindPose();
+			if (auto it = mClips.find(target.clipName); it != mClips.end())
+				target.time = it->second->Sample(mScratchPose, target.time + deltaTime);
+			else
+				LOG_ERROR("Invalid Cross Fade Target clip '%s'", target.clipName.c_str());
+
+			target.timeElapsed += deltaTime;
+			float t = target.timeElapsed / target.duration;
+			t = glm::clamp(t, 0.0f, 1.0f);
+			Blend(mAnimatedPose, mAnimatedPose, mScratchPose, t);
+		}
 
 		BuildGlobalTransforms(mAnimatedPose, mGlobalTransforms);
 
-		const glm::mat4& rootGlobalInvMatrix = mSkeleton->GetRootGlobalInvMatrix();
-		const std::vector<glm::mat4>& invBindPoseMatrices = mSkeleton->GetInvBindPoseMatrices();
-
 		mMatrixPalette.resize(mGlobalTransforms.size(), glm::mat4(1.0f));
 		for (size_t i = 0; i < mGlobalTransforms.size(); i++)
-			mMatrixPalette[i] = rootGlobalInvMatrix * mGlobalTransforms[i] * invBindPoseMatrices[i];
-
-		mPlaybackTime += deltaTime;
+			mMatrixPalette[i] = mSkeleton->GetRootGlobalInvMatrix() * mGlobalTransforms[i] * mSkeleton->GetInvBindPoseMatrices()[i];
 	}
 
-	void Animator::Play(const std::string& clipName)
+	void Animator::Play(const std::string& clipName, float fadeDuration)
 	{
+		if (clipName == mActiveClipName && mCrossFadeTargets.empty())
+			return;
+
 		auto it = mClips.find(clipName);
 		if (it == mClips.end())
 		{
 			LOG_ERROR("Couldn't find a clip named '%s'", clipName.c_str());
-			mActiveClipName = "";
 			return;
 		}
 
-		if (clipName == mActiveClipName)
-			return;
+		if (fadeDuration <= 0.0f || mActiveClipName.empty())	// No crossfade
+		{
+			mPlaybackTime = it->second->GetStartTime();
+			mActiveClipName = clipName;
+			mCrossFadeTargets.clear();
+		}
+		else													// CrossFade
+		{
+			if ((mCrossFadeTargets.size() >= 1) && (clipName == mCrossFadeTargets.back().clipName))
+				return;
 
-		mPlaybackTime = 0.0f;
-		mActiveClipName = clipName;
+			mCrossFadeTargets.emplace_back(clipName, it->second->GetStartTime(), fadeDuration);
+		}
 	}
 
 	void Animator::SetSkeleton(const std::string& skeletonAssetPath)

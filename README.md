@@ -2,9 +2,9 @@
 Project 2
 
 ## TODO:
-- Implement start time for clips.
-- Animator::Update(), mPlayback time is set from sample()
-- Animator should show idle pose on edit mode.
+- Get embedded texture to work.
+- Fix Mixamo imported fbx files not loading properly.
+- Test animation crossfade.
 - Material serialization (should show up in editor).
 - Fix, AddComponent component autofill.
 - Fix, drag n drop not working for skeleton and animation clip type.
