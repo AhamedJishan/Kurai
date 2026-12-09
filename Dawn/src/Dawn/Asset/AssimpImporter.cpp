@@ -11,6 +11,7 @@
 #include <Dawn/Utils/Log.h>
 #include <Dawn/Animation/Skeleton.h>
 #include <Dawn/Animation/Clip.h>
+#include <Dawn/Rendering/Image.h>
 #include "RawModel.h"
 #include "RawMesh.h"
 #include "RawMaterial.h"
@@ -20,7 +21,10 @@ namespace Dawn:: AssimpImporter
 	namespace
 	{
 		RawMesh* GetRawMesh(const aiMesh* aiMesh, Skeleton* skeleton);
-		RawMaterial* GetRawMaterial(const aiMaterial* aiMat, const std::string& directory);
+		RawMaterial* GetRawMaterial(const aiMaterial* aiMat, const aiScene* scene, const std::string& modelPath);
+		// key format: "~emb:<ModelPath>:<EmbeddedName>"
+		std::string BuildEmbeddedTextureKey(const std::string& modelPath, const std::string& embeddedName);
+		Image* GetEmbeddedImage(const aiTexture* texture, const std::string& modelPath);
 		Clip* GetAnimationClip(const std::string& assetPath, const aiAnimation* aiAnimation, const Skeleton* skeleton);
 		Skeleton* GetSkeleton(const std::string& assetPath, const aiScene* aiScene);
 	}
@@ -62,7 +66,11 @@ namespace Dawn:: AssimpImporter
 
 		// Load Materials
 		for (unsigned int i = 0; i < scene->mNumMaterials; i++)
-			rawModel->AddRawMaterial(GetRawMaterial(scene->mMaterials[i], directory));
+			rawModel->AddRawMaterial(GetRawMaterial(scene->mMaterials[i], scene, filename));
+		
+		// Load Embedded Textures
+		for (unsigned int i = 0; i < scene->mNumTextures; i++)
+			rawModel->AddEmbeddedImage(GetEmbeddedImage(scene->mTextures[i], filename));
 
 		return rawModel;
 	}
@@ -161,52 +169,106 @@ namespace Dawn:: AssimpImporter
 			return new RawMesh(name, materialIndex, std::move(vertices), std::move(indices), std::move(skinDatas), hasSkinData);
 		}
 
-		RawMaterial* GetRawMaterial(const aiMaterial* aiMat, const std::string& directory)
+		RawMaterial* GetRawMaterial(const aiMaterial* aiMat, const aiScene* scene, const std::string& modelPath)
 		{
 			RawMaterial* rawMaterial = new RawMaterial();
 
-			// Shininess
 			float shininess;
 			if (aiMat->Get(AI_MATKEY_SHININESS, shininess) == aiReturn_SUCCESS)
 				rawMaterial->SetShininess(shininess);
-			// Diffuse Color
 			aiColor3D diffuseColor;
 			if (aiMat->Get(AI_MATKEY_COLOR_DIFFUSE, diffuseColor) == aiReturn_SUCCESS)
 				rawMaterial->SetDiffuseColor(glm::vec3(diffuseColor.r, diffuseColor.g, diffuseColor.b));
-			// Specular Color
 			aiColor3D specularColor;
 			if (aiMat->Get(AI_MATKEY_COLOR_SPECULAR, specularColor) == aiReturn_SUCCESS)
 				rawMaterial->SetSpecularColor(glm::vec3(specularColor.r, specularColor.g, specularColor.b));
-			// Emissive Color
 			aiColor3D emissiveColor;
 			if (aiMat->Get(AI_MATKEY_COLOR_EMISSIVE, emissiveColor) == aiReturn_SUCCESS)
 				rawMaterial->SetEmissiveColor(glm::vec3(emissiveColor.r, emissiveColor.g, emissiveColor.b));
 
-			aiString path;
-			// Albedo map
-			if (aiMat->GetTexture(aiTextureType_BASE_COLOR, 0, &path) == aiReturn_SUCCESS)
-				rawMaterial->SetAlbedoTexturePath(directory + path.C_Str());
-			// Diffuse map
-			if (aiMat->GetTexture(aiTextureType_DIFFUSE, 0, &path) == aiReturn_SUCCESS)
-				rawMaterial->SetDiffuseTexturePath(directory + path.C_Str());
-			// Specular Map
-			if (aiMat->GetTexture(aiTextureType_SPECULAR, 0, &path) == aiReturn_SUCCESS)
-				rawMaterial->SetSpecularTexturePath(directory + path.C_Str());
-			// Normal map
-			if (aiMat->GetTexture(aiTextureType_NORMALS, 0, &path) == aiReturn_SUCCESS)
-				rawMaterial->SetNormalTexturePath(directory + path.C_Str());
-			// Height Map
-			if (aiMat->GetTexture(aiTextureType_HEIGHT, 0, &path) == aiReturn_SUCCESS)
-				rawMaterial->SetHeightTexturePath(directory + path.C_Str());
-			// Emission Map
-			if (aiMat->GetTexture(aiTextureType_EMISSIVE, 0, &path) == aiReturn_SUCCESS)
+			aiString scratchPath;
+			if (aiMat->GetTexture(aiTextureType_BASE_COLOR, 0, &scratchPath) == aiReturn_SUCCESS)
 			{
-				rawMaterial->SetEmissiveTexturePath(directory + path.C_Str());
+				if (scene->GetEmbeddedTexture(scratchPath.C_Str()))
+					scratchPath = BuildEmbeddedTextureKey(modelPath, scratchPath.C_Str());
+				rawMaterial->SetAlbedoTexturePath(scratchPath.C_Str());
+			}
+			scratchPath.Clear();
+			if (aiMat->GetTexture(aiTextureType_DIFFUSE, 0, &scratchPath) == aiReturn_SUCCESS)
+			{
+				if (scene->GetEmbeddedTexture(scratchPath.C_Str()))
+					scratchPath = BuildEmbeddedTextureKey(modelPath, scratchPath.C_Str());
+				rawMaterial->SetDiffuseTexturePath(scratchPath.C_Str());
+			}
+			scratchPath.Clear();
+			if (aiMat->GetTexture(aiTextureType_SPECULAR, 0, &scratchPath) == aiReturn_SUCCESS)
+			{
+				if (scene->GetEmbeddedTexture(scratchPath.C_Str()))
+					scratchPath = BuildEmbeddedTextureKey(modelPath, scratchPath.C_Str());
+				rawMaterial->SetSpecularTexturePath(scratchPath.C_Str());
+			}
+			scratchPath.Clear();
+			if (aiMat->GetTexture(aiTextureType_NORMALS, 0, &scratchPath) == aiReturn_SUCCESS)
+			{
+				if (scene->GetEmbeddedTexture(scratchPath.C_Str()))
+					scratchPath = BuildEmbeddedTextureKey(modelPath, scratchPath.C_Str());
+				rawMaterial->SetNormalTexturePath(scratchPath.C_Str());
+			}
+			scratchPath.Clear();
+			if (aiMat->GetTexture(aiTextureType_HEIGHT, 0, &scratchPath) == aiReturn_SUCCESS)
+			{
+				if (scene->GetEmbeddedTexture(scratchPath.C_Str()))
+					scratchPath = BuildEmbeddedTextureKey(modelPath, scratchPath.C_Str());
+				rawMaterial->SetHeightTexturePath(scratchPath.C_Str());
+			}
+			scratchPath.Clear();
+			if (aiMat->GetTexture(aiTextureType_EMISSIVE, 0, &scratchPath) == aiReturn_SUCCESS)
+			{
+				if (scene->GetEmbeddedTexture(scratchPath.C_Str()))
+					scratchPath = BuildEmbeddedTextureKey(modelPath, scratchPath.C_Str());
+				rawMaterial->SetEmissiveTexturePath(scratchPath.C_Str());
 				// NOTE: Temporary fix
 				rawMaterial->SetEmissiveColor(glm::vec3(1));
 			}
 
 			return rawMaterial;
+		}
+
+		std::string BuildEmbeddedTextureKey(const std::string& modelPath, const std::string& embeddedName)
+		{
+			return "~emb:" + modelPath + ":" + embeddedName;
+		}
+
+		Image* GetEmbeddedImage(const aiTexture* texture, const std::string& modelPath)
+		{
+			Image* image = nullptr;
+
+			int height = texture->mHeight;
+			int width = texture->mWidth;
+			std::string name = BuildEmbeddedTextureKey(modelPath, texture->mFilename.C_Str());
+
+			if (height == 0)	// Compressed image
+			{
+				image = new Image(name, reinterpret_cast<unsigned char*>(texture->pcData), width);
+			}
+			else				// Un-compressed image
+			{
+				int rgbaDataSize = width * height * 4;
+				std::vector<unsigned char> rgbaData(static_cast<size_t>(rgbaDataSize));	// 4 bytes per texel
+
+				const aiTexel* texels = texture->pcData;
+				for (unsigned int i = 0; i < width * height; i++)
+				{
+					rgbaData[i * 4 + 0] = texels[i].r;
+					rgbaData[i * 4 + 1] = texels[i].g;
+					rgbaData[i * 4 + 2] = texels[i].b;
+					rgbaData[i * 4 + 3] = texels[i].a;
+				}
+
+				image = new Image(name, rgbaData.data(), width, height);
+			}
+
+			return image;
 		}
 
 		Interpolation AssimpToInterpolation(aiAnimInterpolation aiInterpolation)

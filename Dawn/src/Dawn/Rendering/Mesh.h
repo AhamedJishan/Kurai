@@ -38,6 +38,5 @@ namespace Dawn
 		unsigned int mEBO = 0;
 		unsigned int mVertexVBO = 0;
 		unsigned int mSkinDataVBO = 0;
-
 	};
 }

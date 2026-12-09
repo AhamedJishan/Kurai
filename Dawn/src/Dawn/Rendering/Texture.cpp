@@ -79,7 +79,7 @@ namespace Dawn
 		}
 
 		if (!Load(image))
-			LOG_ERROR("Failed to load Texture: %s", image->GetFilePath().c_str());
+			LOG_ERROR("Failed to load Texture: %s", image->GetFileName().c_str());
 	}
 
 	Texture::Texture(int width, int height, TextureFormat textureFormat)
@@ -136,7 +136,7 @@ namespace Dawn
 		else if (mNumChannels == 4) { mTextureFormat = TextureFormat::RGBA8;}
 		else
 		{
-			LOG_ERROR("Unsupported channel count (%d) in image: %s", mNumChannels, image->GetFilePath().c_str());
+			LOG_ERROR("Unsupported channel count (%d) in image: %s", mNumChannels, image->GetFileName().c_str());
 			return false;
 		}
 

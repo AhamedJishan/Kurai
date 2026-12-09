@@ -1,6 +1,7 @@
 #include "AssetManager.h"
 #include <Dawn/Utils/Log.h>
 
+#include <memory>
 #include <Dawn/Rendering/Image.h>
 #include <Dawn/Rendering/Texture.h>
 #include <Dawn/Rendering/Shader.h>
@@ -52,18 +53,45 @@ namespace Dawn
         mSkinnedMeshes.clear();
         LOG_INFO("Destroyed all Meshes");
     }
-
+    
     Texture* AssetManager::GetTexture(const std::string& filePath)
     {
         auto it = mTextures.find(filePath);
         if (it != mTextures.end())
             return it->second;
 
-        Image image(filePath);
-        if (!image.IsValid())
-            return nullptr;
+        const Image* embeddedImage = nullptr;
+        if (filePath.size() >= 5 && filePath.substr(0, 5) == "~emb:")
+        {
+            size_t lastColonIndex = filePath.find_last_of(':');
+            std::string modelPath = filePath.substr(5, lastColonIndex - 5);
 
-        Texture* texture = new Texture(&image);        
+            RawModel* model = GetRawModel(modelPath);
+            if (model)
+                for (const Image* image : model->GetEmbeddedImages())
+                    if (image->GetFileName() == filePath)
+                        embeddedImage = image;
+        }
+
+        Image* imageLoadedFromDisk = nullptr;
+        if (!embeddedImage)
+        {
+            imageLoadedFromDisk = new Image(filePath);
+            if (!imageLoadedFromDisk->IsValid())
+            {
+                delete imageLoadedFromDisk;
+                return nullptr;
+            }
+        }
+
+        Texture* texture = nullptr;
+        if (embeddedImage)
+            texture = new Texture(embeddedImage);
+        else
+            texture = new Texture(imageLoadedFromDisk);
+
+        delete imageLoadedFromDisk;
+
         if (!texture->IsValid())
         {
             delete texture;

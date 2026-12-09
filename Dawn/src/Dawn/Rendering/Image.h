@@ -10,7 +10,12 @@ namespace Dawn
 	class Image
 	{
 	public:
-		Image(const std::string& filePath, int desiredChannels = 0);
+		// Load from disk
+		Image(const std::string& filePath, bool flipVertically = true, int desiredChannels = 0);
+		// Load compressed image from memory
+		Image(const std::string& fileName, const unsigned char* data, int dataSize, bool flipVertically = true, int desiredChannels = 0);
+		// Load Uncompressed image from memory. Assumes each texel is 4 bytes RGBA
+		Image(const std::string& fileName, const unsigned char* data, int width, int height);
 		~Image();
 
 		// Delete copy and move
@@ -20,7 +25,7 @@ namespace Dawn
 		bool IsValid() const { return mData != nullptr; }
 		unsigned char* GetData() const { return mData; }
 
-		const std::string& GetFilePath() const { return mFilePath; }
+		const std::string& GetFileName() const { return mFileName; }
 
 		int GetWidth() const { return mWidth; }
 		int GetHeight() const { return mHeight; }
@@ -28,10 +33,12 @@ namespace Dawn
 
 	private:
 		unsigned char* mData = nullptr;
-		std::string mFilePath;
+		std::string mFileName;
 
 		int mWidth = 0;
 		int mHeight = 0;
 		int mNumChannels = 0;
+
+		bool mStbiData = false;
 	};
 }

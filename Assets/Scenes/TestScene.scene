@@ -54,21 +54,3 @@ Actors:
       - Id: 8
         Type: Rotator
         AngularSpeed: 1
-  - Id: 9
-    Name: AnimatorTest
-    State: Active
-    Transform:
-      Scale: [0.02, 0.02, 0.02]
-      Position: [0, -2, -2.5]
-      Rotation: [1, 0, 0, 0]
-    Components:
-      - Id: 10
-        Type: MeshRenderer
-        ModelPath: Assets\Models\test character\character.fbx
-        IsSkinned: true
-      - Id: 11
-        Type: Animator
-        Skeleton: Assets\Models\test character\character.fbx
-        Clips:
-          idle: Assets\Models\test character\character.fbx
-        ActiveClip: idle

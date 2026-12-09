@@ -75,7 +75,7 @@ namespace Dawn
 		if (!mWindowConfig.IconPath)
 			return;
 
-		mIcon = std::make_unique<Image>(mWindowConfig.IconPath, 4);
+		mIcon = std::make_unique<Image>(mWindowConfig.IconPath, true, 4);
 
 		GLFWimage icons[1];
 		icons[0].height = mIcon->GetHeight();

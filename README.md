@@ -2,7 +2,7 @@
 Project 2
 
 ## TODO:
-- Get embedded texture to work.
+- Refactor LoadRawModel().
 - Fix Mixamo imported fbx files not loading properly.
 - Test animation crossfade.
 - Material serialization (should show up in editor).
