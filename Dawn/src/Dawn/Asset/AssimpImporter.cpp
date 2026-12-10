@@ -35,6 +35,7 @@ namespace Dawn:: AssimpImporter
 		const std::string directory = filename.substr(0, filename.find_last_of("/\\") + 1);
 
 		Assimp::Importer importer;
+		importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
 
 		const aiScene* scene = importer.ReadFile(filename,
 			aiProcess_JoinIdenticalVertices |
