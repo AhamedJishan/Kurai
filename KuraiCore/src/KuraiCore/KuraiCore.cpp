@@ -4,6 +4,7 @@
 #include <Dawn/Core/Application.h>
 #include <Dawn/Core/ComponentFactory.h>
 #include "Components/Rotator.h"
+#include "Components/CrossFadeTest.h"
 
 namespace Kurai
 {
@@ -17,5 +18,6 @@ namespace Kurai
 		}
 
 		app->GetComponentFactory()->Register<Rotator>("Rotator");
+		app->GetComponentFactory()->Register<CrossFadeTest>("CrossFadeTest");
 	}
 }

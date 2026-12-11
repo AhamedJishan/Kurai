@@ -31,6 +31,7 @@ namespace Dawn
 		void AddClip(const std::string& clipName, Clip* clip);
 
 		const std::vector<glm::mat4>& GetMatrixPalette() const { return mMatrixPalette; }
+		const std::string& GetActiveClip() const { return mActiveClipName; }
 
 		std::vector<Property> GetProperties() override;
 		void OnPropertiesChanged() override;

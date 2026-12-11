@@ -3,8 +3,7 @@ Project 2
 
 ## TODO:
 - Refactor LoadRawModel().
-- Fix Mixamo imported fbx files not loading properly.
-- Test animation crossfade.
+- Clip properties serialization? (maybe control via code?)
 - Material serialization (should show up in editor).
 - Fix, AddComponent component autofill.
 - Fix, drag n drop not working for skeleton and animation clip type.
