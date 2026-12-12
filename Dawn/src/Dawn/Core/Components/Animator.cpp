@@ -62,7 +62,7 @@ namespace Dawn
 
 		// Sample active clip
 		if (auto it = mClips.find(mActiveClipName); it != mClips.end())
-			mPlaybackTime = it->second->Sample(mAnimatedPose, mPlaybackTime + deltaTime);
+			mPlaybackTime = it->second->Sample(mAnimatedPose, mPlaybackTime + deltaTime, true);
 
 		// Cross Fade
 		for (unsigned int i = 0; i < mCrossFadeTargets.size(); i++)
@@ -71,7 +71,7 @@ namespace Dawn
 
 			mScratchPose = mSkeleton->GetBindPose();
 			if (auto it = mClips.find(target.clipName); it != mClips.end())
-				target.time = it->second->Sample(mScratchPose, target.time + deltaTime);
+				target.time = it->second->Sample(mScratchPose, target.time + deltaTime, true);
 			else
 				LOG_ERROR("Invalid Cross Fade Target clip '%s'", target.clipName.c_str());
 
@@ -79,6 +79,28 @@ namespace Dawn
 			float t = target.timeElapsed / target.duration;
 			t = glm::clamp(t, 0.0f, 1.0f);
 			Blend(mAnimatedPose, mAnimatedPose, mScratchPose, t);
+		}
+
+		// One Shot
+		if (mOneShot.active)
+		{
+			if (auto it = mClips.find(mOneShot.name); it != mClips.end())
+			{
+				mScratchPose = mSkeleton->GetBindPose();
+				mOneShot.time = it->second->Sample(mScratchPose, mOneShot.time + deltaTime, false);
+				if (mOneShot.time >= it->second->GetEndTime())
+					mOneShot.active = false;
+
+				float localT = mOneShot.time - it->second->GetStartTime();
+				float duration = it->second->GetDuration();
+
+				float wIn = mOneShot.fadeIn > 0.0f ? glm::clamp(localT / mOneShot.fadeIn, 0.0f, 1.0f) : 1.0f;
+				float wOut = mOneShot.fadeOut > 0.0f ? glm::clamp((duration - localT) / mOneShot.fadeOut, 0.0f, 1.0f) : 1.0f;
+
+				Blend(mAnimatedPose, mAnimatedPose, mScratchPose, glm::min(wIn, wOut));
+			}
+			else
+				mOneShot.active = false;
 		}
 
 		BuildGlobalTransforms(mAnimatedPose, mGlobalTransforms);
@@ -113,6 +135,18 @@ namespace Dawn
 
 			mCrossFadeTargets.emplace_back(clipName, it->second->GetStartTime(), fadeDuration);
 		}
+	}
+
+	void Animator::PlayOneShot(const std::string& clipName, float fadeIn, float fadeOut)
+	{
+		auto it = mClips.find(clipName);
+		if (it == mClips.end())
+		{
+			LOG_ERROR("Couldn't find a clip named '%s'", clipName.c_str());
+			return;
+		}
+
+		mOneShot = { clipName, it->second->GetStartTime(), fadeIn, fadeOut, true};
 	}
 
 	void Animator::SetSkeleton(const std::string& skeletonAssetPath)

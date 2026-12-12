@@ -25,7 +25,7 @@ namespace Dawn
 		void Update(float deltaTime) override;
 
 		void Play(const std::string& clipName, float fadeDuration = 0.0f);
-		// TODO: PlayOneShot();
+		void PlayOneShot(const std::string& clipName, float fadeIn = 0.1f, float fadeOut = 0.1f);
 
 		void SetSkeleton(const std::string& skeletonAssetPath);
 		void AddClip(const std::string& clipName, Clip* clip);
@@ -56,5 +56,14 @@ namespace Dawn
 		Pose mScratchPose;
 		std::vector<glm::mat4> mLocalTransforms;
 		std::vector<glm::mat4> mGlobalTransforms;
+
+		struct OneShotClip
+		{
+			std::string name;
+			float time = 0.0f;
+			float fadeIn = 0.1f;	// in seconds
+			float fadeOut = 0.1f;	// in seconds
+			bool active = false;
+		} mOneShot;
 	};
 }

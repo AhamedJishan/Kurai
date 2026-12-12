@@ -16,8 +16,7 @@ namespace Kurai
 		void Update(float deltaTime) override;
 
 	private:
-		std::string mClipA;
-		std::string mClipB;
+		std::string mOneShotClip;
 
 		Dawn::Animator* mAnimator = nullptr;
 	};

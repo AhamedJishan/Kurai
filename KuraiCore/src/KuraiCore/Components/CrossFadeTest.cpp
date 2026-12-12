@@ -14,8 +14,7 @@ namespace Kurai
 	{
 		return 
 		{
-			{"ClipA", &mClipA, Dawn::PropertyType::String},
-			{"ClipB", &mClipB, Dawn::PropertyType::String}
+			{"OneShot Clip", &mOneShotClip, Dawn::PropertyType::String}
 		};
 	}
 	
@@ -29,10 +28,7 @@ namespace Kurai
 
 		if (Dawn::Input::GetKeyDown(Dawn::Key::Space))
 		{
-			if (mAnimator->GetActiveClip() == mClipA)
-				mAnimator->Play(mClipB, 1.0f);
-			else
-				mAnimator->Play(mClipA, 1.0f);
+			mAnimator->PlayOneShot(mOneShotClip);
 		}
 	}
 }

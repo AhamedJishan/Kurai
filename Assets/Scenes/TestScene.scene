@@ -70,10 +70,9 @@ Actors:
         Type: Animator
         Skeleton: Assets\Models\test character\Idle.fbx
         Clips:
-          idle: Assets\Models\test character\idle.fbx
           run: Assets\Models\test character\run.fbx
+          run_jump: Assets\Models\test character\run_jump.fbx
         ActiveClip: run
       - Id: 12
         Type: CrossFadeTest
-        ClipA: idle
-        ClipB: run
+        OneShot Clip: run_jump
