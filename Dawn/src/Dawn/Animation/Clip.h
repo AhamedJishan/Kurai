@@ -12,7 +12,7 @@ namespace Dawn
 	public:
 		Clip();
 
-		float Sample(Pose& outPose, float time);
+		float Sample(Pose& outPose, float time, bool looping);
 		// Mainly used while loading the animation. 
 		// Returns the TransformTrack object for a specific joint. 
 		// If a track for a specified joint doesn't exist, than it creates a new one.
@@ -20,7 +20,6 @@ namespace Dawn
 
 		unsigned int GetSize() const;
 		unsigned int GetIdAtIndex(unsigned int index) const;
-		bool GetLooping() const { return mLooping; }
 		const std::string& GetName() const { return mName; }
 		const std::string& GetAssetPath() const { return mAssetPath; }
 		float GetStartTime() const { return mStartTime; }
@@ -28,7 +27,6 @@ namespace Dawn
 		float GetDuration() const { return mEndTime - mStartTime; }
 
 		void SetIdAtIndex(unsigned int index, unsigned int id);
-		void SetLooping(bool isLooping) { mLooping = isLooping; }
 		void SetName(const std::string& name) { mName = name; }
 		void SetAssetPath(const std::string& assetPath) { mAssetPath = assetPath; }
 
@@ -36,12 +34,11 @@ namespace Dawn
 		void RecalculateDuration();
 
 	protected:
-		float AdjustTimeToFitRange(float inTime);
+		float AdjustTimeToFitRange(float inTime, bool looping);
 
 	protected:
-		bool mLooping;
-		float mStartTime;
-		float mEndTime;
+		float mStartTime = 0.0f;
+		float mEndTime = 0.0f;
 
 		std::string mName;
 		std::string mAssetPath;

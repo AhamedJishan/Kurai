@@ -5,7 +5,6 @@ namespace Dawn
 	Clip::Clip()
 	{
 		mName = "--UnNamed--";
-		mLooping = true;
 	}
 
 	unsigned int Clip::GetSize() const
@@ -23,18 +22,18 @@ namespace Dawn
 		mTracks[index].SetId(id);
 	}
 	
-	float Clip::Sample(Pose& outPose, float time)
+	float Clip::Sample(Pose& outPose, float time, bool looping)
 	{
 		if (GetDuration() == 0.0f)
 			return 0.0f;
 
-		time = AdjustTimeToFitRange(time);
+		time = AdjustTimeToFitRange(time, looping);
 
 		for (unsigned int i = 0; i < mTracks.size(); i++)
 		{
 			unsigned int jointId = mTracks[i].GetId();
 			Transform local = outPose.GetLocalTransform(jointId);
-			Transform animated = mTracks[i].Sample(local, time, mLooping);
+			Transform animated = mTracks[i].Sample(local, time, looping);
 			outPose.SetLocalTransform(jointId, animated);
 		}
 		return time;
@@ -82,24 +81,25 @@ namespace Dawn
 		}
 	}
 
-	float Clip::AdjustTimeToFitRange(float inTime)
+	float Clip::AdjustTimeToFitRange(float inTime, bool looping)
 	{
-		float duration = GetDuration();
-		if (mLooping)
+		float duration = mEndTime - mStartTime;
+		if (looping)
 		{
 			if (duration <= 0.0f)
 				return 0.0f;
 
-			inTime = fmodf(inTime, duration);
+			inTime = fmodf(inTime - mStartTime, duration);
 			if (inTime < 0.0f)
 				inTime += duration;
+			inTime += mStartTime;
 		}
 		else
 		{
-			if (inTime <= 0.0f)
-				return 0.0f;
-			if (inTime >= duration)
-				return duration;
+			if (inTime <= mStartTime)
+				return mStartTime;
+			if (inTime >= mEndTime)
+				return mEndTime;
 		}
 
 		return inTime;
