@@ -2,7 +2,7 @@
 
 #include <vector>
 #include <string>
-#include <glm/vec3.hpp>
+#include "EnvironmentSettings.h"
 
 namespace Dawn
 {
@@ -10,26 +10,6 @@ namespace Dawn
 	class Actor;
 	class Camera;
 	class Application;
-
-	struct EnvironmentSettings
-	{
-		// Default 1.0f
-		float bloomRadius = 1.0f;
-		// Default 0.01f
-		float bloomStrength = 0.01f;
-
-		float fogDensity = 0.0f;
-		glm::vec3 fogColor = glm::vec3(1);
-
-		glm::vec3 ambientColor = glm::vec3(0.2f);
-
-		struct DirectionalLight
-		{
-			glm::vec3 direction = glm::vec3(-1);
-			glm::vec3 color = glm::vec3(1);
-			float intensity = 1.0f;
-		} directionalLight;
-	};
 
 	class Scene
 	{
