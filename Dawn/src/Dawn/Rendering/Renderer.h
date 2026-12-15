@@ -13,6 +13,7 @@ namespace Dawn
 	class Shader;
 	class Texture;
 	class RenderView;
+	class Skybox;
 
 	class Renderer
 	{
@@ -38,5 +39,7 @@ namespace Dawn
 
 		unsigned int mQuadVAO = 0, mQuadVBO = 0;
 		Shader* mPostProcessShader = nullptr;
+
+		Skybox* mSkybox = nullptr;
 	};
 }

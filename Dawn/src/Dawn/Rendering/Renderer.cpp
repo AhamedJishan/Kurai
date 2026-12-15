@@ -17,6 +17,7 @@
 #include "Material.h"
 #include "Mesh.h"
 #include "Texture.h"
+#include "Skybox.h"
 
 namespace
 {
@@ -66,12 +67,14 @@ namespace Dawn
 	{
 		glDeleteVertexArrays(1, &mQuadVAO);
 		glDeleteBuffers(1, &mQuadVBO);
+		delete mSkybox;
 	}
 	
 	bool Renderer::Init(glm::vec2 resolution)
 	{
 		InitQuad();
 		mPostProcessShader = Assets::GetShader("post_process");
+		mSkybox = new Skybox();
 
 		return true;
 	}
@@ -179,6 +182,13 @@ namespace Dawn
 
 				glDrawElements(GL_TRIANGLES, mesh->GetIndexCount(), GL_UNSIGNED_INT, NULL);
 			}
+		}
+
+		// Skybox
+		if (environmentSettings.skybox.enabled)
+		{
+			mSkybox->Sync(environmentSettings.skybox);
+			mSkybox->Render(view, projection);
 		}
 	}
 

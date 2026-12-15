@@ -14,8 +14,8 @@ namespace Dawn
 		// The order should be: right, left, top, bottom, front and back
 		std::array<std::string, SKYBOX_NUM_FACES> faces;
 
-		bool operator==(const SkyboxSettings& other) { return enabled == other.enabled && faces == other.faces; }
-		bool operator==(const SkyboxSettings& other) { return !(*this == other); }
+		bool operator==(const SkyboxSettings& other) const { return enabled == other.enabled && faces == other.faces; }
+		bool operator!=(const SkyboxSettings& other) const { return !(*this == other); }
 	};
 
 	struct EnvironmentSettings

@@ -1,8 +1,12 @@
 #include "EnvironmentSettingsWindow.h"
 
+#include <string>
+#include <vector>
 #include <imgui/imgui.h>
+#include <imgui/imgui_stdlib.h>
 #include <Dawn/Core/Application.h>
 #include <Dawn/Core/Scene.h>
+#include <Dawn/Core/EnvironmentSettings.h>
 
 namespace Dawn
 {
@@ -88,6 +92,41 @@ namespace Dawn
 				ImGui::TableNextColumn();
 				ImGui::SetNextItemWidth(-1);
 				isSceneDirty |= ImGui::DragFloat3("##Color", &envSettings.directionalLight.color[0], 0.1f, 0.0f, 0.0f, "%.6g");
+
+				ImGui::EndTable();
+			}
+		}
+
+		if (ImGui::CollapsingHeader("Skybox", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			if (ImGui::BeginTable("Skybox properties", 2))
+			{
+				ImGui::TableNextRow();
+				ImGui::TableNextColumn();
+				ImGui::Text("Enable");
+				ImGui::TableNextColumn();
+				ImGui::SetNextItemWidth(-1);
+				isSceneDirty |= ImGui::Checkbox("##Skybox Enable", &envSettings.skybox.enabled);
+
+				static const std::vector<std::string> skyboxFaceNames = {"Right", "Left", "Top", "Bottom", "Front", "Back"};
+				static std::vector<std::string> skyboxFaceTempPaths(6);
+
+				for (unsigned int i = 0; i < SKYBOX_NUM_FACES; i++)
+				{
+					ImGui::PushID(skyboxFaceNames[i].c_str());
+					ImGui::TableNextRow();
+					ImGui::TableNextColumn();
+					ImGui::Text("%s", skyboxFaceNames[i].c_str());
+					ImGui::TableNextColumn();
+					ImGui::SetNextItemWidth(-1);
+					ImGui::InputText("##path", &skyboxFaceTempPaths[i], ImGuiInputTextFlags_EnterReturnsTrue);
+					if (ImGui::IsItemDeactivatedAfterEdit())
+					{
+						envSettings.skybox.faces[i] = skyboxFaceTempPaths[i];
+						isSceneDirty = true;
+					}
+					ImGui::PopID();
+				}
 
 				ImGui::EndTable();
 			}

@@ -17,7 +17,7 @@ Project 2
 - Add gui option to tweak editor camera settings.
 - Add file hierarchy window in assetbrowser
 - Refine the F to focus, for precise focus using bounding boxes.
-- Make a centralized place to edit and store base asset path.
+- Make a centralized place to edit and store base asset path. [especially for Shaders]
 - Optimize VertexSkinData to use uint8_t instead of glm::vec4
 - Physics and ParticleSystem temporarily disabled, will be reintegrated later.
 - Make Console window
