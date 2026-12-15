@@ -109,7 +109,6 @@ namespace Dawn
 				isSceneDirty |= ImGui::Checkbox("##Skybox Enable", &envSettings.skybox.enabled);
 
 				static const std::vector<std::string> skyboxFaceNames = {"Right", "Left", "Top", "Bottom", "Front", "Back"};
-				static std::vector<std::string> skyboxFaceTempPaths(6);
 
 				for (unsigned int i = 0; i < SKYBOX_NUM_FACES; i++)
 				{
@@ -119,10 +118,11 @@ namespace Dawn
 					ImGui::Text("%s", skyboxFaceNames[i].c_str());
 					ImGui::TableNextColumn();
 					ImGui::SetNextItemWidth(-1);
-					ImGui::InputText("##path", &skyboxFaceTempPaths[i], ImGuiInputTextFlags_EnterReturnsTrue);
+					std::string path = envSettings.skybox.faces[i];
+					ImGui::InputText("##path", &envSettings.skybox.faces[i], ImGuiInputTextFlags_EnterReturnsTrue);
 					if (ImGui::IsItemDeactivatedAfterEdit())
 					{
-						envSettings.skybox.faces[i] = skyboxFaceTempPaths[i];
+						envSettings.skybox.faces[i] = path;
 						isSceneDirty = true;
 					}
 					ImGui::PopID();
