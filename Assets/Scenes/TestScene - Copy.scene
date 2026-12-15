@@ -9,6 +9,15 @@ EnvironmentSettings:
   BloomStrength: 0.01
   FogColor: [0.1, 0.1, 0.1]
   FogDensity: 0.025
+  Skybox:
+    Enabled: false
+    Faces:
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
+      - ""
 Actors:
   - Id: 1
     Name: CameraActor

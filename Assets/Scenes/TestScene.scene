@@ -4,6 +4,15 @@ EnvironmentSettings:
     Color: [1, 1, 1]
     Intensity: 1
     Direction: [-1, -1, -1]
+  Skybox:
+    Enabled: true
+    Faces:
+      - Assets/Textures/skybox/generic/right.jpg
+      - Assets/Textures/skybox/generic/left.jpg
+      - Assets/Textures/skybox/generic/top.jpg
+      - Assets/Textures/skybox/generic/bottom.jpg
+      - Assets/Textures/skybox/generic/front.jpg
+      - Assets/Textures/skybox/generic/back.jpg
   AmbientColor: [0.2, 0.2, 0.2]
   BloomRadius: 0.01
   BloomStrength: 0.01

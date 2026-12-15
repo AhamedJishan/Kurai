@@ -17,6 +17,7 @@
 #include "Transform.h"
 #include "Components/Camera.h"
 #include "SceneSerializationContext.h"
+#include "EnvironmentSettings.h"
 
 namespace Dawn
 {
@@ -27,6 +28,7 @@ namespace Dawn
 		const EnvironmentSettings::DirectionalLight& dirLight = env.directionalLight;
 
 		YAML::Node dirLightNode = envSettingsNode["DirectionalLight"];
+		YAML::Node skyboxNode = envSettingsNode["Skybox"];
 
 		envSettingsNode["AmbientColor"] = env.ambientColor;
 		envSettingsNode["BloomRadius"] = env.bloomRadius;
@@ -36,6 +38,8 @@ namespace Dawn
 		dirLightNode["Color"] = dirLight.color;
 		dirLightNode["Intensity"] = dirLight.intensity;
 		dirLightNode["Direction"] = dirLight.direction;
+		skyboxNode["Enabled"] = env.skybox.enabled;
+		skyboxNode["Faces"] = env.skybox.faces;
 		return envSettingsNode;
 	}
 
@@ -45,6 +49,7 @@ namespace Dawn
 		EnvironmentSettings::DirectionalLight& dirLight = env.directionalLight;
 
 		const YAML::Node& dirLightNode = envSettingsNode["DirectionalLight"];
+		const YAML::Node& skyboxNode = envSettingsNode["Skybox"];
 
 		env.ambientColor = envSettingsNode["AmbientColor"].as<glm::vec3>();
 		env.bloomRadius = envSettingsNode["BloomRadius"].as<float>();
@@ -54,6 +59,8 @@ namespace Dawn
 		dirLight.color = dirLightNode["Color"].as<glm::vec3>();
 		dirLight.direction = dirLightNode["Direction"].as<glm::vec3>();
 		dirLight.intensity = dirLightNode["Intensity"].as<float>();
+		env.skybox.enabled = skyboxNode["Enabled"].as<bool>();
+		env.skybox.faces = skyboxNode["Faces"].as<std::array<std::string, 6>>();
 	}
 
 	void BuildSerializationContext(const Scene* scene, SceneSerializationContext& ctx)
