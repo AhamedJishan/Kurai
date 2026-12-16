@@ -12,4 +12,5 @@ in VS_OUT
 void main()
 {
     OutColor = texture(u_CubeMap, frag_in.texCoord);
+    OutColor = vec4(pow(vec3(OutColor), vec3(2.2)), OutColor.a);
 }
