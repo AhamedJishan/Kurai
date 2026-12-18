@@ -9,7 +9,8 @@ namespace Dawn
 	RenderTarget::RenderTarget(const RenderTargetSpecification& spec)
 	{
 		mResolution = glm::max(spec.resolution, glm::uvec2(1));
-		mColorAttachment = new Texture(mResolution.x, mResolution.y, spec.colorAttachment);
+		if (spec.colorAttachment.has_value())
+			mColorAttachment = new Texture(mResolution.x, mResolution.y, spec.colorAttachment.value());
 
 		if (spec.depthAttachment.has_value())
 			mDepthAttachment = new Texture(mResolution.x, mResolution.y, spec.depthAttachment.value());
@@ -17,8 +18,16 @@ namespace Dawn
 		glGenFramebuffers(1, &mFboId);
 		glBindFramebuffer(GL_FRAMEBUFFER, mFboId);
 
-		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, mColorAttachment->GetId(), 0);
-		glDrawBuffer(GL_COLOR_ATTACHMENT0);
+		if (mColorAttachment)
+		{
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, mColorAttachment->GetId(), 0);
+			glDrawBuffer(GL_COLOR_ATTACHMENT0);
+		}
+		else
+		{
+			glDrawBuffer(GL_NONE);
+			glReadBuffer(GL_NONE);
+		}
 
 		if (mDepthAttachment)
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, mDepthAttachment->GetId(), 0);
@@ -49,7 +58,7 @@ namespace Dawn
 		if (mResolution == resolution) return;
 
 		mResolution = resolution;
-		mColorAttachment->Resize(resolution);
+		if (mColorAttachment) mColorAttachment->Resize(resolution);
 		if (mDepthAttachment) mDepthAttachment->Resize(resolution);
 	}
 }

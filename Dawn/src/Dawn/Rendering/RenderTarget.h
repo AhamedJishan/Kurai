@@ -9,7 +9,7 @@ namespace Dawn
 	struct RenderTargetSpecification
 	{
 		glm::uvec2 resolution = { 1, 1 };
-		TextureFormat colorAttachment = TextureFormat::RGBA8;
+		std::optional<TextureFormat> colorAttachment;
 		std::optional<TextureFormat> depthAttachment;
 	};
 

@@ -2,7 +2,7 @@
 Project 2
 
 ## TODO:
-- Make hierarchy tree based.
+- Add Scene graph.
 - Refactor LoadRawModel().
 - Clip properties serialization? (maybe control via code?)
 - Material serialization (should show up in editor).
