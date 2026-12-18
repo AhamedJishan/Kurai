@@ -4,6 +4,8 @@
 
 namespace Dawn
 {
+	enum class TextureFilter { Linear, Nearest };
+
 	enum class TextureFormat
 	{
 		R8,
@@ -26,8 +28,8 @@ namespace Dawn
 	class Texture
 	{
 	public:
-		Texture(const class Image* image);
-		Texture(int width, int height, TextureFormat textureFormat);
+		Texture(const class Image* image, TextureFilter textureFilter = TextureFilter::Linear);
+		Texture(int width, int height, TextureFormat textureFormat, TextureFilter textureFilter = TextureFilter::Linear);
 		~Texture();
 
 		void Bind(int slot = 0);
@@ -40,7 +42,7 @@ namespace Dawn
 		void Resize(const glm::vec2& size);
 
 	private:
-		bool Load(const class Image* image);
+		bool Load(const class Image* image, TextureFilter textureFilter);
 
 	private:
 		unsigned int mId = 0;

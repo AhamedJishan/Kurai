@@ -56,7 +56,9 @@ namespace Dawn
 			{
 				RenderTargetSpecification rtSpec;
 				rtSpec.resolution = mipSize;
-				rtSpec.colorAttachment = TextureFormat::R11G11B10F;
+				rtSpec.colorAttachment.emplace();
+				rtSpec.colorAttachment->format = TextureFormat::R11G11B10F;
+				rtSpec.colorAttachment->filter = TextureFilter::Linear;
 
 				mMipChain.push_back({ mipSize, new RenderTarget(rtSpec) });
 			}

@@ -24,3 +24,4 @@ Project 2
 - Make Console window
 - Scene dirty flag should not stay in Dawn project. Editor project should keep track of it.
 - Have a fixed layout for the editor to start with. [probably using the dockbuilder api]
+- Research sampler2DShadow

@@ -7,6 +7,15 @@
 namespace Dawn
 {
 	// --- OPENGL HELPERS ---
+	GLint ToGlTextureFilter(TextureFilter textureFilter)
+	{
+		if (textureFilter == TextureFilter::Linear) return GL_LINEAR;
+		if (textureFilter == TextureFilter::Nearest) return GL_NEAREST;
+
+		LOG_ERROR("Invalid TextureFilter");
+		return GL_LINEAR;
+	}
+
 	GLint ToGlInternalFormat(TextureFormat textureFormat)
 	{
 		if (textureFormat == TextureFormat::R8) return GL_R8;
@@ -67,7 +76,7 @@ namespace Dawn
 
 
 
-	Texture::Texture(const Image* image)
+	Texture::Texture(const Image* image, TextureFilter textureFilter)
 	{
 		mId = 0;
 		mIsImageTexture = true;
@@ -78,11 +87,11 @@ namespace Dawn
 			return;
 		}
 
-		if (!Load(image))
+		if (!Load(image, textureFilter))
 			LOG_ERROR("Failed to load Texture: %s", image->GetFileName().c_str());
 	}
 
-	Texture::Texture(int width, int height, TextureFormat textureFormat)
+	Texture::Texture(int width, int height, TextureFormat textureFormat, TextureFilter textureFilter)
 	{
 		mId = 0;
 		mTextureFormat = textureFormat;
@@ -94,8 +103,9 @@ namespace Dawn
 		glBindTexture(GL_TEXTURE_2D, mId);
 
 		glTexImage2D(GL_TEXTURE_2D, 0, ToGlInternalFormat(mTextureFormat), mWidth, mHeight, 0, ToGlFormat(mTextureFormat), ToGlType(mTextureFormat), nullptr);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		GLint glFilter = ToGlTextureFilter(textureFilter);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, glFilter);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, glFilter);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
@@ -124,7 +134,7 @@ namespace Dawn
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	bool Texture::Load(const Image* image)
+	bool Texture::Load(const Image* image, TextureFilter textureFilter)
 	{
 		mWidth = image->GetWidth();
 		mHeight= image->GetHeight();
@@ -144,8 +154,9 @@ namespace Dawn
 		glBindTexture(GL_TEXTURE_2D, mId);
 
 		glTexImage2D(GL_TEXTURE_2D, 0, ToGlInternalFormat(mTextureFormat), mWidth, mHeight, 0, ToGlFormat(mTextureFormat), ToGlType(mTextureFormat), image->GetData());
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		GLint glFilter = ToGlTextureFilter(textureFilter);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, glFilter);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, glFilter);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		glGenerateMipmap(GL_TEXTURE_2D);
