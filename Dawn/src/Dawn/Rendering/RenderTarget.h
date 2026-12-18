@@ -31,6 +31,7 @@ namespace Dawn
 		void SetResolution(glm::uvec2 resolution);
 		glm::uvec2 GetResolution() const { return mResolution; }
 		const Texture* GetColorTexture() const { return mColorAttachment; }
+		const Texture* GetDepthTexture() const { return mDepthAttachment; }
 
 	private:
 		glm::uvec2 mResolution;
