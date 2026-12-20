@@ -102,7 +102,7 @@ namespace Dawn
 		glClear(GL_DEPTH_BUFFER_BIT);
 		glViewport(0, 0, mShadowRT->GetDepthTexture()->GetWidth(), mShadowRT->GetDepthTexture()->GetHeight());
 		glm::vec3 lightPosition = -(Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
-		mLightSpaceMatrix = glm::ortho(-30.0f, 30.0f, -30.0f, 30.0f, 0.1f, 50.0f) * glm::lookAt(lightPosition, glm::vec3(0.0f), glm::vec3(0, 1, 0));
+		mLightSpaceMatrix = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 0.1f, 20.0f) * glm::lookAt(lightPosition, glm::vec3(0.0f), glm::vec3(0, 1, 0));
 		mShadowmapShader->Bind();
 		mShadowmapShader->SetMat4("u_LightSpace", mLightSpaceMatrix);
 		for (const MeshRenderer* meshRenderer : mMeshRenderers)

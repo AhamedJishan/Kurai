@@ -3,6 +3,7 @@ Project 2
 
 ## TODO:
 - Solve shadow peter panning.
+- Optimize Phong fragment shader.
 - Skinned shadows.
 - Refactor shadow pass.
 - Optimize Draw calls.

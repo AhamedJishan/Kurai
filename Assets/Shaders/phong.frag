@@ -50,15 +50,22 @@ vec4 LinearToSRGB(vec4 c) {
     return vec4(pow(c.rgb, vec3(1.0 / 2.2)), c.a);
 }
 
+// nDotL must be 0-1
 float CalculateShadow()
 {
     vec3 shadowCoord = frag_in.FragPosLightSpace.xyz / frag_in.FragPosLightSpace.w;
     shadowCoord = shadowCoord * 0.5 + 0.5;
 
+    if (shadowCoord.z > 1.0 || shadowCoord.x > 1.0  || shadowCoord.y > 1.0 || shadowCoord.x < 0.0 || shadowCoord.y < 0.0)
+        return 0.0;
+
     float closestDepth = texture(u_Shadowmap, shadowCoord.xy).r;
     float currentDepth = shadowCoord.z;
+    float nDotL = dot(normalize(-u_DirectionalLightDirection), normalize(frag_in.Normal));
+    float bias = 0.005 * sqrt(1 - nDotL * nDotL) / nDotL;   // simplification of tan(acos(nDotL))
+    bias = clamp(bias, 0.0, 0.05);
 
-    if (closestDepth < currentDepth)
+    if (closestDepth < currentDepth - bias)
         return 1.0;
 
     return 0.0;
@@ -96,6 +103,7 @@ void main()
     vec3 lightDir = normalize(-u_DirectionalLightDirection);
     vec3 viewDir = normalize(u_ViewPosition - frag_in.FragPos);
     vec3 halfDir = normalize(lightDir + viewDir);
+    float nDotL = max(dot(lightDir, normal), 0.0);
 
     vec3 directionalLightColor = u_DirectionalLightIntensity * u_DirectionalLightColor;
 
@@ -103,15 +111,14 @@ void main()
     vec3 ambientColor = u_AmbientColor * baseColor.rgb;
 
     // --- DIFFUSE ---
-    float diffuseFactor = max(dot(lightDir, normal), 0);
-    vec3 diffuseColor = diffuseFactor * directionalLightColor * baseColor.rgb;
+    vec3 diffuseColor = nDotL * directionalLightColor * baseColor.rgb;
 
     // --- SPECULAR ---
     vec3 specularColor = vec3(0.0);
-    if (diffuseFactor > 0 && u_Shininess >= 1)
+    if (nDotL > 0 && u_Shininess >= 1)
     {
         float specularFactor = pow(max(dot(normal, halfDir), 0), u_Shininess);
-        specularColor = specularFactor * directionalLightColor * specularColor;
+        specularColor = specularFactor * directionalLightColor * baseSpecular;
     }
 
     // -- PHONG ---
