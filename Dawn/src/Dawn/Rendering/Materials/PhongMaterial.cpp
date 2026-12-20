@@ -67,8 +67,8 @@ namespace Dawn
 
 		if (mDiffuseMap)
 		{
-			mDiffuseMap->Bind(0);
-			shader->SetInt("u_DiffuseTexture", 0);
+			mDiffuseMap->Bind(1);
+			shader->SetInt("u_DiffuseTexture", 1);
 			shader->SetBool("u_HasDiffuseMap", true);
 		}
 		else
@@ -76,8 +76,8 @@ namespace Dawn
 
 		if (mSpecularMap)
 		{
-			mSpecularMap->Bind(1);
-			shader->SetInt("u_SpecularTexture", 1);
+			mSpecularMap->Bind(2);
+			shader->SetInt("u_SpecularTexture", 2);
 			shader->SetBool("u_HasSpecularMap", true);
 		}
 		else
@@ -85,8 +85,8 @@ namespace Dawn
 
 		if (mNormalMap)
 		{
-			mNormalMap->Bind(2);
-			shader->SetInt("u_NormalTexture", 2);
+			mNormalMap->Bind(3);
+			shader->SetInt("u_NormalTexture", 3);
 			shader->SetBool("u_HasNormalMap", true);
 		}
 		else
@@ -94,8 +94,8 @@ namespace Dawn
 
 		if (mEmissiveMap)
 		{
-			mEmissiveMap->Bind(3);
-			shader->SetInt("u_EmissiveTexture", 3);
+			mEmissiveMap->Bind(4);
+			shader->SetInt("u_EmissiveTexture", 4);
 			shader->SetBool("u_HasEmissiveMap", true);
 		}
 		else

@@ -9,6 +9,7 @@ layout (location = 3) in vec3 a_Tangent;
 uniform mat4 u_Model;
 uniform mat4 u_View;
 uniform mat4 u_Projection;
+uniform mat4 u_LightSpace;
 
 out VS_OUT
 {
@@ -16,6 +17,7 @@ out VS_OUT
     vec3 Normal;
     vec2 TexCoord;
     vec3 Tangent;
+    vec4 FragPosLightSpace;
 } vs_out;
 
 void main()
@@ -29,4 +31,5 @@ void main()
     mat3 normalMatrix = mat3(transpose(inverse(u_Model)));
     vs_out.Normal = normalize(normalMatrix * a_Normal);
     vs_out.Tangent = normalize(normalMatrix * a_Tangent);
+    vs_out.FragPosLightSpace = u_LightSpace * worldPos;
 }

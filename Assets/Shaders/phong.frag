@@ -7,6 +7,7 @@ uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_SpecularTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_EmissiveTexture;
+uniform sampler2D u_Shadowmap;
 
 uniform bool u_HasDiffuseMap;
 uniform bool u_HasSpecularMap;
@@ -33,6 +34,7 @@ in VS_OUT
     vec3 Normal;
     vec2 TexCoord;
     vec3 Tangent;
+    vec4 FragPosLightSpace;
 } frag_in;
 
 vec3 SRGBToLinear(vec3 c) {
@@ -48,10 +50,22 @@ vec4 LinearToSRGB(vec4 c) {
     return vec4(pow(c.rgb, vec3(1.0 / 2.2)), c.a);
 }
 
+float CalculateShadow()
+{
+    vec3 shadowCoord = frag_in.FragPosLightSpace.xyz / frag_in.FragPosLightSpace.w;
+    shadowCoord = shadowCoord * 0.5 + 0.5;
+
+    float closestDepth = texture(u_Shadowmap, shadowCoord.xy).r;
+    float currentDepth = shadowCoord.z;
+
+    if (closestDepth < currentDepth)
+        return 1.0;
+
+    return 0.0;
+}
+
 void main()
 {
-    vec3 phong;
-
     // since i am using blender->obj, blender exports linear color, so need to gamma correct
     vec4 baseColor = vec4(u_DiffuseColor, 1);
     if (u_HasDiffuseMap)
@@ -59,10 +73,10 @@ void main()
         baseColor *= SRGBToLinear(texture(u_DiffuseTexture, frag_in.TexCoord));
     }
 
-    vec3 specularColor = vec3(u_SpecularColor);
+    vec3 baseSpecular = vec3(u_SpecularColor);
     if (u_HasSpecularMap)
     {
-        specularColor *= texture(u_SpecularTexture, frag_in.TexCoord).rgb;
+        baseSpecular *= texture(u_SpecularTexture, frag_in.TexCoord).rgb;
     }
 
     // Setting the TBN
@@ -86,18 +100,23 @@ void main()
     vec3 directionalLightColor = u_DirectionalLightIntensity * u_DirectionalLightColor;
 
     // --- AMBIENT ---
-    phong = u_AmbientColor * baseColor.rgb;
+    vec3 ambientColor = u_AmbientColor * baseColor.rgb;
 
     // --- DIFFUSE ---
     float diffuseFactor = max(dot(lightDir, normal), 0);
-    phong += diffuseFactor * directionalLightColor * baseColor.rgb;
+    vec3 diffuseColor = diffuseFactor * directionalLightColor * baseColor.rgb;
 
     // --- SPECULAR ---
+    vec3 specularColor = vec3(0.0);
     if (diffuseFactor > 0 && u_Shininess >= 1)
     {
         float specularFactor = pow(max(dot(normal, halfDir), 0), u_Shininess);
-        phong += specularFactor * directionalLightColor * specularColor;
+        specularColor = specularFactor * directionalLightColor * specularColor;
     }
+
+    // -- PHONG ---
+    float shadowFactor = CalculateShadow();
+    vec3 phong = ambientColor + (1 - shadowFactor) * (diffuseColor + specularColor);
 
     // --- FOG (Exponential squared) ---
     float dist = length(frag_in.FragPos - u_ViewPosition);

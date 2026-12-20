@@ -12,6 +12,7 @@ uniform mat4 u_Model;
 uniform mat4 u_View;
 uniform mat4 u_Projection;
 uniform mat4 u_MatrixPalette[128];
+uniform mat4 u_LightSpace;
 
 out VS_OUT
 {
@@ -19,6 +20,7 @@ out VS_OUT
     vec3 Normal;
     vec2 TexCoord;
     vec3 Tangent;
+    vec4 FragPosLightSpace;
 } vs_out;
 
 void main()
@@ -39,4 +41,5 @@ void main()
     mat3 skinnedNormalMatrix = mat3(transpose(inverse(u_Model))) * mat3(skinMatrix);
     vs_out.Normal = normalize(skinnedNormalMatrix * a_Normal);
     vs_out.Tangent = normalize(skinnedNormalMatrix * a_Tangent);
+    vs_out.FragPosLightSpace = u_LightSpace * worldPos;
 }

@@ -32,7 +32,7 @@ namespace Dawn
 		Texture(int width, int height, TextureFormat textureFormat, TextureFilter textureFilter = TextureFilter::Linear);
 		~Texture();
 
-		void Bind(int slot = 0);
+		void Bind(int slot = 0) const;
 
 		bool IsValid() const { return mId != 0; }
 		unsigned int GetId() const { return mId; }

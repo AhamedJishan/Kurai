@@ -41,5 +41,9 @@ namespace Dawn
 		Shader* mPostProcessShader = nullptr;
 
 		Skybox* mSkybox = nullptr;
+
+		RenderTarget* mShadowRT = nullptr;
+		Shader* mShadowmapShader = nullptr;
+		glm::mat4 mLightSpaceMatrix;
 	};
 }

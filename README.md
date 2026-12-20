@@ -2,6 +2,10 @@
 Project 2
 
 ## TODO:
+- Solve shadow peter panning.
+- Skinned shadows.
+- Refactor shadow pass.
+- Optimize Draw calls.
 - Add Scene graph.
 - Refactor LoadRawModel().
 - Clip properties serialization? (maybe control via code?)

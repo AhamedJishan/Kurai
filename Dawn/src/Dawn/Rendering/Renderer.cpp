@@ -67,6 +67,7 @@ namespace Dawn
 	{
 		glDeleteVertexArrays(1, &mQuadVAO);
 		glDeleteBuffers(1, &mQuadVBO);
+		delete mShadowRT;
 		delete mSkybox;
 	}
 	
@@ -75,6 +76,14 @@ namespace Dawn
 		InitQuad();
 		mPostProcessShader = Assets::GetShader("post_process");
 		mSkybox = new Skybox();
+
+		RenderTargetSpecification shadowRTSpec;
+		shadowRTSpec.resolution = { 2048, 2048 };
+		shadowRTSpec.depthAttachment.emplace();
+		shadowRTSpec.depthAttachment->format = TextureFormat::Depth24;
+		shadowRTSpec.depthAttachment->filter = TextureFilter::Nearest;
+		mShadowRT = new RenderTarget(shadowRTSpec);
+		mShadowmapShader = Assets::GetShader("shadowmap");
 
 		return true;
 	}
@@ -87,10 +96,28 @@ namespace Dawn
 
 	void Renderer::Render(const RenderView* renderView)
 	{
+		// --- SHADOW MAP DEPTH PASS ---
+		mShadowRT->Bind();
+		glEnable(GL_DEPTH_TEST);
+		glClear(GL_DEPTH_BUFFER_BIT);
+		glViewport(0, 0, mShadowRT->GetDepthTexture()->GetWidth(), mShadowRT->GetDepthTexture()->GetHeight());
+		glm::vec3 lightPosition = -(Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
+		mLightSpaceMatrix = glm::ortho(-30.0f, 30.0f, -30.0f, 30.0f, 0.1f, 50.0f) * glm::lookAt(lightPosition, glm::vec3(0.0f), glm::vec3(0, 1, 0));
+		mShadowmapShader->Bind();
+		mShadowmapShader->SetMat4("u_LightSpace", mLightSpaceMatrix);
+		for (const MeshRenderer* meshRenderer : mMeshRenderers)
+		{
+			mShadowmapShader->SetMat4("u_Model", meshRenderer->GetOwner()->GetTransform().ToMatrix());
+			for (const Mesh* mesh : meshRenderer->GetMeshes())
+			{
+				mesh->Bind();
+				glDrawElements(GL_TRIANGLES, mesh->GetIndexCount(), GL_UNSIGNED_INT, 0);
+			}
+		}
+
 		// --- HDR RENDER PASS ---
 		const RenderTarget* hdrTarget = renderView->GetHdrRenderTarget();
 		hdrTarget->Bind();
-		glEnable(GL_DEPTH_TEST);
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		glBlendEquation(GL_FUNC_ADD);
@@ -160,14 +187,18 @@ namespace Dawn
 				bool skinned = (meshType == MeshType::Skinned) && (animator != nullptr);
 
 				Shader* shader = Assets::GetShader(mat->GetName(), skinned);
-
+				
 				shader->Bind();
 				mat->Apply(shader);
 				mesh->Bind();
 
+				mShadowRT->GetDepthTexture()->Bind(0);
+				shader->SetInt("u_Shadowmap", 0);
+
 				shader->SetMat4("u_Model", modelMatrix);
 				shader->SetMat4("u_View", view);
 				shader->SetMat4("u_Projection", projection);
+				shader->SetMat4("u_LightSpace", mLightSpaceMatrix);
 
 				if (skinned)
 					shader->SetMat4s("u_MatrixPalette", animator->GetMatrixPalette());
