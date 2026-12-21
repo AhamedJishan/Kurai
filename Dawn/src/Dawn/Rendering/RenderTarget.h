@@ -8,8 +8,8 @@ namespace Dawn
 {
 	struct AttachmentSpecification
 	{
-		TextureFormat format = TextureFormat::RGB8;
-		TextureFilter filter = TextureFilter::Linear;
+		TextureConfig textureConfig;
+		TextureFormat textureFormat = TextureFormat::RGB8;
 	};
 
 	struct RenderTargetSpecification

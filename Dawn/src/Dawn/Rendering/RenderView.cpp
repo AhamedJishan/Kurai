@@ -11,9 +11,10 @@ namespace Dawn
 		RenderTargetSpecification hdrRTSpec;
 		hdrRTSpec.resolution = mRenderResolution;
 		hdrRTSpec.colorAttachment.emplace();
-		hdrRTSpec.colorAttachment->format = TextureFormat::RGBA16F;
+		hdrRTSpec.colorAttachment->textureFormat = TextureFormat::RGBA16F;
 		hdrRTSpec.depthAttachment.emplace();
-		hdrRTSpec.depthAttachment->format = TextureFormat::Depth24;
+		hdrRTSpec.depthAttachment->textureFormat = TextureFormat::Depth24;
+		hdrRTSpec.depthAttachment->textureConfig.filter = TextureFilter::Nearest;
 
 		mHdrTarget = std::make_unique<RenderTarget>(hdrRTSpec);
 		mBloomPass = std::make_unique<BloomPass>(6, mRenderResolution);
@@ -63,7 +64,7 @@ namespace Dawn
 		RenderTargetSpecification outputRTSpec;
 		outputRTSpec.resolution = mOutputResolution;
 		outputRTSpec.colorAttachment.emplace();
-		outputRTSpec.colorAttachment->format = TextureFormat::RGBA8;
+		outputRTSpec.colorAttachment->textureFormat = TextureFormat::RGBA8;
 		mOutputTarget = std::make_unique<RenderTarget>(outputRTSpec);
 	}
 }

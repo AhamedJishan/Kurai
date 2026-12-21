@@ -1,11 +1,10 @@
 #pragma once
 
 #include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
 
 namespace Dawn
 {
-	enum class TextureFilter { Linear, Nearest };
-
 	enum class TextureFormat
 	{
 		R8,
@@ -25,11 +24,23 @@ namespace Dawn
 		Depth32F
 	};
 
+	enum class TextureFilter { Linear, Nearest };
+	enum class TextureWrap { Repeat, ClampToEdge, ClampToBorder };
+
+	struct TextureConfig
+	{
+		TextureFilter filter = TextureFilter::Linear;
+		TextureWrap wrap = TextureWrap::Repeat;
+		glm::vec4 borderColor = glm::vec4(0.0f);
+		bool mipmap = false;
+		bool compareRefToTexture = false;
+	};
+
 	class Texture
 	{
 	public:
-		Texture(const class Image* image, TextureFilter textureFilter = TextureFilter::Linear);
-		Texture(int width, int height, TextureFormat textureFormat, TextureFilter textureFilter = TextureFilter::Linear);
+		Texture(const class Image* image, const TextureConfig& config = {});
+		Texture(int width, int height, TextureFormat textureFormat, const TextureConfig& config = {});
 		~Texture();
 
 		void Bind(int slot = 0) const;
@@ -42,7 +53,7 @@ namespace Dawn
 		void Resize(const glm::vec2& size);
 
 	private:
-		bool Load(const class Image* image, TextureFilter textureFilter);
+		bool Load(const class Image* image, const TextureConfig& config);
 
 	private:
 		unsigned int mId = 0;

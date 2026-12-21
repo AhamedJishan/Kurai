@@ -80,8 +80,11 @@ namespace Dawn
 		RenderTargetSpecification shadowRTSpec;
 		shadowRTSpec.resolution = { 2048, 2048 };
 		shadowRTSpec.depthAttachment.emplace();
-		shadowRTSpec.depthAttachment->format = TextureFormat::Depth24;
-		shadowRTSpec.depthAttachment->filter = TextureFilter::Nearest;
+		shadowRTSpec.depthAttachment->textureFormat = TextureFormat::Depth24;
+		shadowRTSpec.depthAttachment->textureConfig.filter = TextureFilter::Linear;
+		shadowRTSpec.depthAttachment->textureConfig.wrap = TextureWrap::ClampToBorder;
+		shadowRTSpec.depthAttachment->textureConfig.borderColor = {1.0f, 1.0f, 1.0f, 1.0f};
+		shadowRTSpec.depthAttachment->textureConfig.compareRefToTexture = true;
 		mShadowRT = new RenderTarget(shadowRTSpec);
 		mShadowmapShader = Assets::GetShader("shadowmap");
 
@@ -99,6 +102,7 @@ namespace Dawn
 		// --- SHADOW MAP DEPTH PASS ---
 		mShadowRT->Bind();
 		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LEQUAL);
 		glClear(GL_DEPTH_BUFFER_BIT);
 		glViewport(0, 0, mShadowRT->GetDepthTexture()->GetWidth(), mShadowRT->GetDepthTexture()->GetHeight());
 		glm::vec3 lightPosition = -(Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
@@ -114,6 +118,7 @@ namespace Dawn
 				glDrawElements(GL_TRIANGLES, mesh->GetIndexCount(), GL_UNSIGNED_INT, 0);
 			}
 		}
+		glDepthFunc(GL_LESS);
 
 		// --- HDR RENDER PASS ---
 		const RenderTarget* hdrTarget = renderView->GetHdrRenderTarget();

@@ -10,10 +10,10 @@ namespace Dawn
 	{
 		mResolution = glm::max(spec.resolution, glm::uvec2(1));
 		if (spec.colorAttachment.has_value())
-			mColorAttachment = new Texture(mResolution.x, mResolution.y, spec.colorAttachment.value().format, spec.colorAttachment.value().filter);
+			mColorAttachment = new Texture(mResolution.x, mResolution.y, spec.colorAttachment.value().textureFormat, spec.colorAttachment.value().textureConfig);
 
 		if (spec.depthAttachment.has_value())
-			mDepthAttachment = new Texture(mResolution.x, mResolution.y, spec.depthAttachment.value().format, spec.depthAttachment.value().filter);
+			mDepthAttachment = new Texture(mResolution.x, mResolution.y, spec.depthAttachment.value().textureFormat, spec.depthAttachment.value().textureConfig);
 
 		glGenFramebuffers(1, &mFboId);
 		glBindFramebuffer(GL_FRAMEBUFFER, mFboId);
