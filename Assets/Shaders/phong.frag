@@ -50,7 +50,6 @@ vec4 LinearToSRGB(vec4 c) {
     return vec4(pow(c.rgb, vec3(1.0 / 2.2)), c.a);
 }
 
-// nDotL must be 0-1
 float CalculateShadow()
 {
     vec3 shadowCoord = frag_in.FragPosLightSpace.xyz / frag_in.FragPosLightSpace.w;
@@ -58,14 +57,25 @@ float CalculateShadow()
 
     if (shadowCoord.z > 1.0)
         return 0.0;
-    
-    float nDotL = clamp(dot(normalize(-u_DirectionalLightDirection), normalize(frag_in.Normal)), 0.0, 1.0);
-    float bias = max(0.005 * sqrt(1 - nDotL * nDotL) / nDotL, 0.0005);   // simplification of tan(acos(nDotL))
-    
-    float refDepth = shadowCoord.z - bias;
-    float lit = texture(u_Shadowmap, vec3(shadowCoord.xy, refDepth));
 
-    return 1 - lit;
+    vec3 N = normalize(frag_in.Normal);
+    vec3 L = normalize(-u_DirectionalLightDirection);
+    vec2 texelSize = 1.0 / vec2(textureSize(u_Shadowmap, 0));
+    float bias = max(0.05 * texelSize.x * (1.0 - dot(N, L)), 0.005);    // min/max should be a function of texel size and world unit
+    float refDepth = shadowCoord.z - bias;
+    float lit = 0.0;
+    // 3x3 PCF (9 samples)
+    // total 9x4=36 samplings. Need to check gpu performance
+    for(int x = -1; x <= 1; x++)
+    {
+        for(int y = -1; y <= 1; y++)
+        {
+            lit += texture(u_Shadowmap, vec3(shadowCoord.xy + texelSize * vec2(x, y), refDepth));
+        }
+    }
+    lit /= 9.0;
+
+    return 1.0 - lit;
 }
 
 void main()
