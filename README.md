@@ -3,6 +3,7 @@ Project 2
 
 ## TODO:
 - Solve shadow peter panning.
+- Use sampler2DShadow instead of sampler2D.
 - Optimize Phong fragment shader.
 - Skinned shadows.
 - Refactor shadow pass.

@@ -7,7 +7,7 @@ uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_SpecularTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_EmissiveTexture;
-uniform sampler2D u_Shadowmap;
+uniform sampler2DShadow u_Shadowmap;
 
 uniform bool u_HasDiffuseMap;
 uniform bool u_HasSpecularMap;
@@ -56,19 +56,16 @@ float CalculateShadow()
     vec3 shadowCoord = frag_in.FragPosLightSpace.xyz / frag_in.FragPosLightSpace.w;
     shadowCoord = shadowCoord * 0.5 + 0.5;
 
-    if (shadowCoord.z > 1.0 || shadowCoord.x > 1.0  || shadowCoord.y > 1.0 || shadowCoord.x < 0.0 || shadowCoord.y < 0.0)
+    if (shadowCoord.z > 1.0)
         return 0.0;
+    
+    float nDotL = clamp(dot(normalize(-u_DirectionalLightDirection), normalize(frag_in.Normal)), 0.0, 1.0);
+    float bias = max(0.005 * sqrt(1 - nDotL * nDotL) / nDotL, 0.0005);   // simplification of tan(acos(nDotL))
+    
+    float refDepth = shadowCoord.z - bias;
+    float lit = texture(u_Shadowmap, vec3(shadowCoord.xy, refDepth));
 
-    float closestDepth = texture(u_Shadowmap, shadowCoord.xy).r;
-    float currentDepth = shadowCoord.z;
-    float nDotL = dot(normalize(-u_DirectionalLightDirection), normalize(frag_in.Normal));
-    float bias = 0.005 * sqrt(1 - nDotL * nDotL) / nDotL;   // simplification of tan(acos(nDotL))
-    bias = clamp(bias, 0.0, 0.05);
-
-    if (closestDepth < currentDepth - bias)
-        return 1.0;
-
-    return 0.0;
+    return 1 - lit;
 }
 
 void main()
