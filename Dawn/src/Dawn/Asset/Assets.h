@@ -21,9 +21,9 @@ namespace Dawn
 			return Application::Get()->GetAssetManager()->GetTexture(filePath);
 		}
 
-		static Shader* GetShader(const std::string& shaderName, bool skinned = false)
+		static Shader* GetShader(const std::string& shaderPath, bool skinned = false)
 		{
-			return Application::Get()->GetAssetManager()->GetShader(shaderName, skinned);
+			return Application::Get()->GetAssetManager()->GetShader(shaderPath, skinned);
 		}
 
 		static RawModel* GetRawModel(const std::string& path)

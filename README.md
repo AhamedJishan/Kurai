@@ -26,8 +26,7 @@ Project 2
 - Refine the F to focus, for precise focus using bounding boxes.
 - Make a centralized place to edit and store base asset path. [especially for Shaders]
 - Optimize VertexSkinData to use uint8_t instead of glm::vec4
-- Physics and ParticleSystem temporarily disabled, will be reintegrated later.
 - Make Console window
 - Scene dirty flag should not stay in Dawn project. Editor project should keep track of it.
 - Have a fixed layout for the editor to start with. [probably using the dockbuilder api]
-- Research sampler2DShadow
+- Physics and ParticleSystem temporarily disabled, will be reintegrated later.

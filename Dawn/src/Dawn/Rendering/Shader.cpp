@@ -8,33 +8,43 @@
 
 namespace Dawn
 {
-	Shader::Shader(const std::string& vertexPath, const std::string& fragmentPath)
+	Shader::Shader(const std::string& vertexSrc, const std::string& fragmentSrc, const std::string& geometrySrc)
 	{
+		bool isGeometrySrcAvailable = !geometrySrc.empty();
+
 		unsigned int vertexShader = 0;
 		unsigned int fragmentShader = 0;
+		unsigned int geometryShader = 0;
 
-		vertexShader = CreateShader(vertexPath, GL_VERTEX_SHADER);
+		vertexShader = CreateShader(vertexSrc, GL_VERTEX_SHADER);
 		if (vertexShader == 0)
 		{
 			return;
 		}
 
-		fragmentShader = CreateShader(fragmentPath, GL_FRAGMENT_SHADER);
+		fragmentShader = CreateShader(fragmentSrc, GL_FRAGMENT_SHADER);
 		if (fragmentShader == 0)
 		{
 			glDeleteShader(vertexShader);
 			return;
 		}
 
-		if (!LoadProgram(vertexShader, fragmentShader))
+		if (isGeometrySrcAvailable)
 		{
-			glDeleteShader(vertexShader);
-			glDeleteShader(fragmentShader);
-			return;
+			geometryShader = CreateShader(geometrySrc, GL_GEOMETRY_SHADER);
+			if (fragmentShader == 0)
+			{
+				glDeleteShader(vertexShader);
+				glDeleteShader(fragmentShader);
+				return;
+			}
 		}
+
+		LoadProgram(vertexShader, fragmentShader, geometryShader);
 
 		glDeleteShader(vertexShader);
 		glDeleteShader(fragmentShader);
+		glDeleteShader(geometryShader);
 	}
 
 	Shader::~Shader()
@@ -54,11 +64,13 @@ namespace Dawn
 		glUseProgram(mId);
 	}
 
-	bool Shader::LoadProgram(unsigned int vertexShaderId, unsigned int fragmentShaderId)
+	bool Shader::LoadProgram(unsigned int vertexShaderId, unsigned int fragmentShaderId, unsigned int geometryShaderId)
 	{
 		mId = glCreateProgram();
 		glAttachShader(mId, vertexShaderId);
 		glAttachShader(mId, fragmentShaderId);
+		if (geometryShaderId != 0) 
+			glAttachShader(mId, geometryShaderId);
 		glLinkProgram(mId);
 
 		int program_linked;
@@ -80,25 +92,15 @@ namespace Dawn
 		return true;
 	}
 
-	unsigned int Shader::CreateShader(const std::string& shaderPath, int glShaderType)
+	unsigned int Shader::CreateShader(const std::string& shaderSrc, int glShaderType)
 	{
-		std::ifstream file(shaderPath);
-		if (!file.is_open())
-		{
-			LOG_ERROR("Failed to open shader file: %s", shaderPath.c_str());
-			return 0;
-		}
-		std::stringstream sstream;
-		sstream << file.rdbuf();
-		std::string stringContent = sstream.str();
-		const char* contents = stringContent.c_str();
-
 		unsigned int shaderId = glCreateShader(glShaderType);
+
+		const char* contents = shaderSrc.c_str();
 		glShaderSource(shaderId, 1, &contents, NULL);
 		glCompileShader(shaderId);
 		if (!IsCompiled(shaderId))
 		{
-			LOG_ERROR("Failed to Compile Shader: %s", shaderPath.c_str());
 			glDeleteShader(shaderId);
 			return 0;
 		}

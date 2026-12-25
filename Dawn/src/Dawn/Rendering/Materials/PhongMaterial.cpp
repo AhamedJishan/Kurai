@@ -13,7 +13,7 @@ namespace Dawn
 
 	const char* PhongMaterial::GetName() const
 	{
-		return "phong";
+		return "Assets/Shaders/phong.glsl";
 	}
 
 	PhongMaterial* PhongMaterial::CreateFromRaw(const RawMaterial* rawMaterial)

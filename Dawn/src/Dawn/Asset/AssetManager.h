@@ -21,7 +21,7 @@ namespace Dawn
 		~AssetManager();
 
 		Texture* GetTexture(const std::string& filePath);
-		Shader* GetShader(const std::string& shaderName, bool skinned);
+		Shader* GetShader(const std::string& shaderPath, bool skinned);
 		RawModel* GetRawModel(const std::string& path);
 		Skeleton* GetSkeleton(const std::string& path);
 		Clip* GetAnimationClip(const std::string& path);

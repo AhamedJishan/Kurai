@@ -74,7 +74,7 @@ namespace Dawn
 	bool Renderer::Init(glm::vec2 resolution)
 	{
 		InitQuad();
-		mPostProcessShader = Assets::GetShader("post_process");
+		mPostProcessShader = Assets::GetShader("Assets/Shaders/post_process.glsl");
 		mSkybox = new Skybox();
 
 		RenderTargetSpecification shadowRTSpec;
@@ -86,7 +86,7 @@ namespace Dawn
 		shadowRTSpec.depthAttachment->textureConfig.borderColor = {1.0f, 1.0f, 1.0f, 1.0f};
 		shadowRTSpec.depthAttachment->textureConfig.compareRefToTexture = true;
 		mShadowRT = new RenderTarget(shadowRTSpec);
-		mShadowmapShader = Assets::GetShader("shadowmap");
+		mShadowmapShader = Assets::GetShader("Assets/Shaders/shadowmap.glsl");
 
 		return true;
 	}

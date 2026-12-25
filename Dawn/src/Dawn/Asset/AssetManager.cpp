@@ -2,6 +2,7 @@
 #include <Dawn/Utils/Log.h>
 
 #include <memory>
+#include <optional>
 #include <Dawn/Rendering/Image.h>
 #include <Dawn/Rendering/Texture.h>
 #include <Dawn/Rendering/Shader.h>
@@ -10,6 +11,7 @@
 #include <Dawn/Animation/Skeleton.h>
 #include "RawModel.h"
 #include "RawMesh.h"
+#include "ShaderParser.h"
 #include "AssimpImporter.h"
 
 
@@ -104,21 +106,29 @@ namespace Dawn
         return texture;
     }
 
-    Shader* AssetManager::GetShader(const std::string& shaderName, bool skinned)
+    Shader* AssetManager::GetShader(const std::string& shaderPath, bool skinned)
     {
-        std::string key = shaderName;
+        std::string key = shaderPath;
         if (skinned)
-            key += "_skinned";
+            key += " | SKINNED";
 
         auto it = mShaders.find(key);
         if (it != mShaders.end())
             return it->second;
 
-        Shader* shader = CreateShaderByName(shaderName, skinned);
+        std::vector<std::string> defines;
+        if (skinned) defines.push_back("SKINNED");
 
-        if (!shader)
+        std::optional<ShaderSources> shaderSources = ParseShader(shaderPath, defines);
+        if (!shaderSources.has_value())
+            return nullptr;
+
+        Shader* shader = new Shader(shaderSources->vertex, shaderSources->fragment, shaderSources->geometry);
+
+        if (!shader || !shader->IsValid())
         {
-            LOG_ERROR("'%s' shader doesn't exist", key.c_str());
+            LOG_ERROR("Invalid shader: '%s'", key.c_str());
+            delete shader;
             return nullptr;
         }
             
@@ -205,19 +215,5 @@ namespace Dawn
         meshCache.emplace(path, std::move(meshes));
 
         return meshCache.at(path);
-    }
-
-    Shader* AssetManager::CreateShaderByName(const std::string& name, bool skinned)
-    {
-        Shader* shader = 
-            new Shader("Assets/Shaders/" + name + (skinned ? "_skinned" : "") + ".vert", "Assets/Shaders/" + name + ".frag");
-
-        if (!shader || !shader->IsValid())
-        {
-            delete shader;
-            return nullptr;
-        }
-
-        return shader;
     }
 }

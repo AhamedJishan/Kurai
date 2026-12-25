@@ -11,7 +11,7 @@ namespace Dawn
 	class Shader
 	{
 	public:
-		Shader(const std::string& vertexPath, const std::string& fragmentPath);
+		Shader(const std::string& vertexSrc, const std::string& fragmentSrc, const std::string& geometrySrc = "");
 		~Shader();
 
 		void Bind();
@@ -30,8 +30,8 @@ namespace Dawn
 		void SetMat4s(const std::string& name, const std::vector<glm::mat4>& values) const;
 
 	private:
-		bool LoadProgram(unsigned int vertexShaderId, unsigned int fragmentShaderId);
-		unsigned int CreateShader(const std::string& shaderSPath, int glShaderType);
+		bool LoadProgram(unsigned int vertexShaderId, unsigned int fragmentShaderId, unsigned int geometryShaderId);
+		unsigned int CreateShader(const std::string& shaderSrc, int glShaderType);
 		bool IsCompiled(unsigned int shaderId);
 		int GetUniformLocation(const std::string& name) const;
 

@@ -26,8 +26,8 @@ namespace Dawn
 	{
 		BuildMipChain();
 
-		mUpsampleShader = Assets::GetShader("bloom_upsample");
-		mDownsampleShader = Assets::GetShader("bloom_downsample");
+		mUpsampleShader = Assets::GetShader("Assets/Shaders/bloom_upsample.glsl");
+		mDownsampleShader = Assets::GetShader("Assets/Shaders/bloom_downsample.glsl");
 
 		LOG_INFO("BloomPass initialized: %d mip count", static_cast<int>(mMipChain.size()));
 	}

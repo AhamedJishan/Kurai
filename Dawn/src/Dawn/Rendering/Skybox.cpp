@@ -12,7 +12,7 @@ namespace Dawn
 	{
 		SetupCubeVAO();
 		SetupCubemap();
-		mShader = Assets::GetShader("skybox");
+		mShader = Assets::GetShader("Assets/Shaders/skybox.glsl");
 	}
 
 	Skybox::~Skybox()
