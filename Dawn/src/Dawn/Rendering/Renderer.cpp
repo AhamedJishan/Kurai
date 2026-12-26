@@ -18,6 +18,7 @@
 #include "Mesh.h"
 #include "Texture.h"
 #include "Skybox.h"
+#include "ShadowMapPass.h"
 
 namespace
 {
@@ -67,26 +68,15 @@ namespace Dawn
 	{
 		glDeleteVertexArrays(1, &mQuadVAO);
 		glDeleteBuffers(1, &mQuadVBO);
-		delete mShadowRT;
-		delete mSkybox;
 	}
 	
 	bool Renderer::Init(glm::vec2 resolution)
 	{
 		InitQuad();
 		mPostProcessShader = Assets::GetShader("Assets/Shaders/post_process.glsl");
-		mSkybox = new Skybox();
+		mSkybox = std::make_unique<Skybox>();
 
-		RenderTargetSpecification shadowRTSpec;
-		shadowRTSpec.resolution = { 2048, 2048 };
-		shadowRTSpec.depthAttachment.emplace();
-		shadowRTSpec.depthAttachment->textureFormat = TextureFormat::Depth24;
-		shadowRTSpec.depthAttachment->textureConfig.filter = TextureFilter::Linear;
-		shadowRTSpec.depthAttachment->textureConfig.wrap = TextureWrap::ClampToBorder;
-		shadowRTSpec.depthAttachment->textureConfig.borderColor = {1.0f, 1.0f, 1.0f, 1.0f};
-		shadowRTSpec.depthAttachment->textureConfig.compareRefToTexture = true;
-		mShadowRT = new RenderTarget(shadowRTSpec);
-		mShadowmapShader = Assets::GetShader("Assets/Shaders/shadowmap.glsl");
+		mShadowMapPass.Init();
 
 		return true;
 	}
@@ -100,25 +90,7 @@ namespace Dawn
 	void Renderer::Render(const RenderView* renderView)
 	{
 		// --- SHADOW MAP DEPTH PASS ---
-		mShadowRT->Bind();
-		glEnable(GL_DEPTH_TEST);
-		glDepthFunc(GL_LEQUAL);
-		glClear(GL_DEPTH_BUFFER_BIT);
-		glViewport(0, 0, mShadowRT->GetDepthTexture()->GetWidth(), mShadowRT->GetDepthTexture()->GetHeight());
-		glm::vec3 lightPosition = -(Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
-		mLightSpaceMatrix = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 0.1f, 20.0f) * glm::lookAt(lightPosition, glm::vec3(0.0f), glm::vec3(0, 1, 0));
-		mShadowmapShader->Bind();
-		mShadowmapShader->SetMat4("u_LightSpace", mLightSpaceMatrix);
-		for (const MeshRenderer* meshRenderer : mMeshRenderers)
-		{
-			mShadowmapShader->SetMat4("u_Model", meshRenderer->GetOwner()->GetTransform().ToMatrix());
-			for (const Mesh* mesh : meshRenderer->GetMeshes())
-			{
-				mesh->Bind();
-				glDrawElements(GL_TRIANGLES, mesh->GetIndexCount(), GL_UNSIGNED_INT, 0);
-			}
-		}
-		glDepthFunc(GL_LESS);
+		mShadowMapPass.Render(mMeshRenderers, Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
 
 		// --- HDR RENDER PASS ---
 		const RenderTarget* hdrTarget = renderView->GetHdrRenderTarget();
@@ -197,13 +169,13 @@ namespace Dawn
 				mat->Apply(shader);
 				mesh->Bind();
 
-				mShadowRT->GetDepthTexture()->Bind(0);
+				mShadowMapPass.GetDepthTexture()->Bind(0);
 				shader->SetInt("u_Shadowmap", 0);
 
 				shader->SetMat4("u_Model", modelMatrix);
 				shader->SetMat4("u_View", view);
 				shader->SetMat4("u_Projection", projection);
-				shader->SetMat4("u_LightSpace", mLightSpaceMatrix);
+				shader->SetMat4("u_LightSpace", mShadowMapPass.GetLightSpaceMatrix());
 
 				if (skinned)
 					shader->SetMat4s("u_MatrixPalette", animator->GetMatrixPalette());

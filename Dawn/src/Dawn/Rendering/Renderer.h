@@ -1,17 +1,17 @@
 #pragma once
 
+#include <memory>
 #include <vector>
 #include <glm/vec2.hpp>
 #include <glm/mat4x4.hpp>
 
+#include "ShadowMapPass.h"
+
 namespace Dawn
 {
 	// Forward declaration
-	class RenderTarget;
-	class BloomPass;
 	class MeshRenderer;
 	class Shader;
-	class Texture;
 	class RenderView;
 	class Skybox;
 
@@ -40,10 +40,7 @@ namespace Dawn
 		unsigned int mQuadVAO = 0, mQuadVBO = 0;
 		Shader* mPostProcessShader = nullptr;
 
-		Skybox* mSkybox = nullptr;
-
-		RenderTarget* mShadowRT = nullptr;
-		Shader* mShadowmapShader = nullptr;
-		glm::mat4 mLightSpaceMatrix;
+		std::unique_ptr<Skybox> mSkybox = nullptr;
+		ShadowMapPass mShadowMapPass;
 	};
 }
