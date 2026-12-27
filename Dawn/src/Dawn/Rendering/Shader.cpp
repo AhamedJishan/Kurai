@@ -1,7 +1,6 @@
 #include "Shader.h"
 #include "Dawn/Utils/Log.h"
 
-#include <fstream>
 #include <sstream>
 #include <glad/glad.h>
 #include <glm/gtc/type_ptr.hpp>

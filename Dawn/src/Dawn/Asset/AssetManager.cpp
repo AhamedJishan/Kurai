@@ -106,7 +106,7 @@ namespace Dawn
         return texture;
     }
 
-    Shader* AssetManager::GetShader(const std::string& shaderPath, bool skinned)
+    Shader* AssetManager::GetShader(const std::string& shaderPath, bool skinned, const std::vector<std::string>& defines)
     {
         std::string key = shaderPath;
         if (skinned)
@@ -116,10 +116,11 @@ namespace Dawn
         if (it != mShaders.end())
             return it->second;
 
-        std::vector<std::string> defines;
-        if (skinned) defines.push_back("SKINNED");
+        std::vector<std::string> shaderDefines;
+        if (skinned) shaderDefines.push_back("SKINNED");
+        for (const std::string& define : defines) shaderDefines.push_back(define);
 
-        std::optional<ShaderSources> shaderSources = ParseShader(shaderPath, defines);
+        std::optional<ShaderSources> shaderSources = ParseShader(shaderPath, shaderDefines);
         if (!shaderSources.has_value())
             return nullptr;
 

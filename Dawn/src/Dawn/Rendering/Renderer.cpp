@@ -76,7 +76,7 @@ namespace Dawn
 		mPostProcessShader = Assets::GetShader("Assets/Shaders/post_process.glsl");
 		mSkybox = std::make_unique<Skybox>();
 
-		mShadowMapPass.Init();
+		mShadowMapPass.Init(100.0f, 4, { 1024u, 1024u });
 
 		return true;
 	}
@@ -90,7 +90,8 @@ namespace Dawn
 	void Renderer::Render(const RenderView* renderView)
 	{
 		// --- SHADOW MAP DEPTH PASS ---
-		mShadowMapPass.Render(mMeshRenderers, Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
+		mShadowMapPass.Update(renderView->GetViewMatrix(), renderView->GetProjectionMatrix(), Application::Get()->GetScene()->GetEnvironmentSettings().directionalLight.direction);
+		mShadowMapPass.Render(mMeshRenderers);
 
 		// --- HDR RENDER PASS ---
 		const RenderTarget* hdrTarget = renderView->GetHdrRenderTarget();
@@ -163,19 +164,22 @@ namespace Dawn
 
 				bool skinned = (meshType == MeshType::Skinned) && (animator != nullptr);
 
-				Shader* shader = Assets::GetShader(mat->GetName(), skinned);
+				Shader* shader = Assets::GetShader(mat->GetName(),
+					skinned,
+					{ "CASCADE_COUNT " + std::to_string(mShadowMapPass.GetCascadeCount()) });
 				
 				shader->Bind();
 				mat->Apply(shader);
 				mesh->Bind();
 
-				mShadowMapPass.GetDepthTexture()->Bind(0);
+				mShadowMapPass.BindDepthTexture(0);
 				shader->SetInt("u_Shadowmap", 0);
 
 				shader->SetMat4("u_Model", modelMatrix);
 				shader->SetMat4("u_View", view);
 				shader->SetMat4("u_Projection", projection);
-				shader->SetMat4("u_LightSpace", mShadowMapPass.GetLightSpaceMatrix());
+				shader->SetMat4s("u_LightSpaceMatrices", mShadowMapPass.GetLightSpaceMatrices());
+				shader->SetFloats("u_CascadeEndDistances", mShadowMapPass.GetCascadeEndDistances().data(), mShadowMapPass.GetCascadeEndDistances().size());
 
 				if (skinned)
 					shader->SetMat4s("u_MatrixPalette", animator->GetMatrixPalette());

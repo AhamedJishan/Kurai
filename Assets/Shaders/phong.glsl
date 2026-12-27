@@ -14,7 +14,6 @@ layout (location = 5) in vec4 a_Weights;
 uniform mat4 u_Model;
 uniform mat4 u_View;
 uniform mat4 u_Projection;
-uniform mat4 u_LightSpace;
 #ifdef SKINNED
 uniform mat4 u_MatrixPalette[128];
 #endif
@@ -25,7 +24,6 @@ out VS_OUT
     vec3 Normal;
     vec2 TexCoord;
     vec3 Tangent;
-    vec4 FragPosLightSpace;
 } vs_out;
 
 void main()
@@ -56,7 +54,6 @@ void main()
 
     vs_out.Normal = normalize(normalMatrix * a_Normal);
     vs_out.Tangent = normalize(normalMatrix * a_Tangent);
-    vs_out.FragPosLightSpace = u_LightSpace * worldPos;
 }
 //---------------------------------------------------------
 
@@ -70,7 +67,11 @@ uniform sampler2D u_DiffuseTexture;
 uniform sampler2D u_SpecularTexture;
 uniform sampler2D u_NormalTexture;
 uniform sampler2D u_EmissiveTexture;
-uniform sampler2DShadow u_Shadowmap;
+
+uniform sampler2DArrayShadow u_Shadowmap;
+uniform float u_CascadeEndDistances[CASCADE_COUNT];
+uniform mat4 u_LightSpaceMatrices[CASCADE_COUNT];
+uniform mat4 u_View;
 
 uniform bool u_HasDiffuseMap;
 uniform bool u_HasSpecularMap;
@@ -97,7 +98,6 @@ in VS_OUT
     vec3 Normal;
     vec2 TexCoord;
     vec3 Tangent;
-    vec4 FragPosLightSpace;
 } frag_in;
 
 vec3 SRGBToLinear(vec3 c) {
@@ -115,7 +115,20 @@ vec4 LinearToSRGB(vec4 c) {
 
 float CalculateShadow()
 {
-    vec3 shadowCoord = frag_in.FragPosLightSpace.xyz / frag_in.FragPosLightSpace.w;
+    vec4 fragPosCamViewSpace = u_View * vec4(frag_in.FragPos, 1.0);
+    float currentDepth = abs(fragPosCamViewSpace.z);
+    int cascadeLevel = CASCADE_COUNT - 1;
+    for (int i = 0; i < CASCADE_COUNT; i++)
+    {
+        if (currentDepth <= u_CascadeEndDistances[i])
+        {
+            cascadeLevel = i;
+            break;
+        }
+    }
+
+    vec4 fragPosLightSpace = u_LightSpaceMatrices[cascadeLevel] * vec4(frag_in.FragPos, 1.0);
+    vec3 shadowCoord = fragPosLightSpace.xyz / fragPosLightSpace.w;
     shadowCoord = shadowCoord * 0.5 + 0.5;
 
     if (shadowCoord.z > 1.0)
@@ -127,13 +140,14 @@ float CalculateShadow()
     float bias = max(0.05 * texelSize.x * (1.0 - dot(N, L)), 0.005);    // min/max should be a function of texel size and world unit
     float refDepth = shadowCoord.z - bias;
     float lit = 0.0;
+
     // 3x3 PCF (9 samples)
     // total 9x4=36 samplings. Need to check gpu performance
     for(int x = -1; x <= 1; x++)
     {
         for(int y = -1; y <= 1; y++)
         {
-            lit += texture(u_Shadowmap, vec3(shadowCoord.xy + texelSize * vec2(x, y), refDepth));
+            lit += texture(u_Shadowmap, vec4(shadowCoord.xy + texelSize * vec2(x, y), cascadeLevel, refDepth));
         }
     }
     lit /= 9.0;

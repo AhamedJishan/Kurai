@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include <Dawn/Core/Application.h>
 #include <Dawn/Rendering/Texture.h>
 #include <Dawn/Rendering/Shader.h>
@@ -21,9 +22,9 @@ namespace Dawn
 			return Application::Get()->GetAssetManager()->GetTexture(filePath);
 		}
 
-		static Shader* GetShader(const std::string& shaderPath, bool skinned = false)
+		static Shader* GetShader(const std::string& shaderPath, bool skinned = false, const std::vector<std::string>& defines = {})
 		{
-			return Application::Get()->GetAssetManager()->GetShader(shaderPath, skinned);
+			return Application::Get()->GetAssetManager()->GetShader(shaderPath, skinned, defines);
 		}
 
 		static RawModel* GetRawModel(const std::string& path)
