@@ -38,7 +38,6 @@ namespace Dawn
 		unsigned int mDepthTexture = 0;
 		glm::uvec2 mResolution = { 1024u, 1024u };
 
-		Shader* mShadowmapShader = nullptr;
 		std::vector<glm::mat4> mLightSpaceMatrices;
 		std::vector<float> mCascadeEndDistances;
 

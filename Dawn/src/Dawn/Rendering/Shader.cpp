@@ -52,7 +52,7 @@ namespace Dawn
 			glDeleteProgram(mId);
 	}
 
-	void Shader::Bind()
+	void Shader::Bind() const
 	{
 		if (mId == 0)
 		{

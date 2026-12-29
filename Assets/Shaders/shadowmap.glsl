@@ -2,13 +2,35 @@
 #version 330 core
 
 layout (location = 0) in vec3 a_Position;
+layout (location = 1) in vec3 a_Normal;
+layout (location = 2) in vec2 a_TexCoord;
+layout (location = 3) in vec3 a_Tangent;
+#ifdef SKINNED
+layout (location = 4) in ivec4 a_JointIds;
+layout (location = 5) in vec4 a_Weights;
+#endif
 
 // to be set by Renderer
 uniform mat4 u_Model;
+#ifdef SKINNED
+uniform mat4 u_MatrixPalette[128];
+#endif
 
 void main()
 {
-    gl_Position = u_Model * vec4(a_Position, 1.0);
+    vec4 localPos = vec4(a_Position, 1.0);
+
+#ifdef SKINNED
+    mat4 skinMatrix = mat4(0.0);
+    for (int i = 0; i < 4 ; i++)
+    {
+        skinMatrix += u_MatrixPalette[a_JointIds[i]] * a_Weights[i];
+    }
+
+    localPos = skinMatrix * vec4(a_Position, 1.0);
+#endif
+
+    gl_Position = u_Model * localPos;
 }
 // -------------------------------------------
 

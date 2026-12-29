@@ -14,7 +14,7 @@ namespace Dawn
 		Shader(const std::string& vertexSrc, const std::string& fragmentSrc, const std::string& geometrySrc = "");
 		~Shader();
 
-		void Bind();
+		void Bind() const;
 		bool IsValid() const { return mId != 0; }
 
 		// Uniforms

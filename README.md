@@ -2,11 +2,9 @@
 Project 2
 
 ## TODO:
-- Solve shadow peter panning.
-- Use sampler2DShadow instead of sampler2D.
+- Add PBR
+- Blend skybox with fog.
 - Optimize Phong fragment shader.
-- Skinned shadows.
-- Refactor shadow pass.
 - Optimize Draw calls.
 - Add Scene graph.
 - Refactor LoadRawModel().

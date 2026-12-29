@@ -5,11 +5,13 @@
 #include <glad/glad.h>
 #include <Dawn/Utils/Log.h>
 #include <Dawn/Asset/Assets.h>
-#include <Dawn/Core/Components/MeshRenderer.h>
 #include <Dawn/Core/Components/Camera.h>
+#include <Dawn/Core/Components/Animator.h>
+#include <Dawn/Core/Components/MeshRenderer.h>
 #include <Dawn/Core/Actor.h>
 #include "RenderTarget.h"
 #include "Shader.h"
+#include "Material.h"
 
 namespace Dawn
 {
@@ -30,12 +32,6 @@ namespace Dawn
 		mMaxShadowDistance = maxShadowDistance;
 		mCascadeCount = cascadeCount;
 		mResolution = resolution;
-		mShadowmapShader = Assets::GetShader("Assets/Shaders/shadowmap.glsl",
-			false,
-			{
-				"CASCADE_COUNT " + std::to_string(cascadeCount),
-				"MAX_VERTICES " + std::to_string(cascadeCount * 3)
-			});
 
 		glGenFramebuffers(1, &mFBO);
 
@@ -139,13 +135,28 @@ namespace Dawn
 		glClear(GL_DEPTH_BUFFER_BIT);
 		glViewport(0, 0, mResolution.x, mResolution.y);
 
-		mShadowmapShader->Bind();
-		mShadowmapShader->SetMat4s("u_LightSpaceMatrices", mLightSpaceMatrices);
 		for (const MeshRenderer* meshRenderer : meshRenderers)
 		{
-			mShadowmapShader->SetMat4("u_Model", meshRenderer->GetOwner()->GetTransform().ToMatrix());
-			for (const Mesh* mesh : meshRenderer->GetMeshes())
+			const Animator* animator = meshRenderer->GetOwner()->GetComponent<Animator>();
+			const std::vector<Mesh*>& meshes = meshRenderer->GetMeshes();
+			const std::vector<Material*>& materials = meshRenderer->GetMaterials();
+
+			for (const Mesh* mesh : meshes)
 			{
+				bool skinned = (mesh->GetMeshType() == MeshType::Skinned) && (animator != nullptr);
+
+				const Material* mat = materials[mesh->GetMaterialIndex()];
+				const Shader* shader = Assets::GetShader("Assets/Shaders/shadowmap.glsl",
+					skinned,
+					{
+						"CASCADE_COUNT " + std::to_string(GetCascadeCount()),
+						"MAX_VERTICES " + std::to_string(GetCascadeCount() * 3)
+					});
+				shader->Bind();
+				shader->SetMat4s("u_LightSpaceMatrices", mLightSpaceMatrices);
+				shader->SetMat4("u_Model", meshRenderer->GetOwner()->GetTransform().ToMatrix());
+				if (skinned)
+					shader->SetMat4s("u_MatrixPalette", animator->GetMatrixPalette());
 				mesh->Bind();
 				glDrawElements(GL_TRIANGLES, mesh->GetIndexCount(), GL_UNSIGNED_INT, 0);
 			}
